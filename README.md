@@ -611,7 +611,7 @@ weight percentage done: 14%
 
 #### `agile when` — ETA
 
-with the `agile when` command:
+Get time estimates with the `agile when` command:
 ```bash
 $ agile when
 7 days    0.8 alpha
