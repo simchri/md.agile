@@ -909,6 +909,45 @@ new:
 
 #MILESTONE: LSP 2.0
 
+## VS Code Extension
+
+A dedicated `mdagile` VS Code extension, replacing the generic-LSP-client
+workaround in `doc/installation/vscode.md`. A real extension is required
+because a third-party generic LSP client can't register custom
+`workspace/executeCommand` commands (e.g. `mdagile.jump.*`) as invokable
+VS Code commands/keybindings — only an extension's own
+`contributes.commands` can do that. See `doc/installation/vscode.md` and
+`doc/usage/lsp_task_navigation.md` for the behaviour being wired up.
+
+- [ ] scaffolding
+  - [ ] new `extensions/vscode` (or similar) directory/package, independent of the `crates/` Rust workspace
+  - [ ] `package.json`: name, activationEvents (`onLanguage:mdagile`), `engines.vscode`
+  - [ ] minimal `extension.ts` using `vscode-languageclient` to spawn `agilels` and start the client
+
+- [ ] language registration
+  - [ ] `contributes.languages`: register a `mdagile` language id with the `*.agile.md` filename pattern, so users don't need `files.associations` in their own `settings.json`
+  - [ ] decide: base grammar on plain `markdown` (TextMate grammar injection) vs. a dedicated grammar, so normal Markdown editing features (preview, etc.) still work on `.agile.md` files
+
+- [ ] server discovery & settings
+  - [ ] `mdagile.serverPath` setting (default: look up `agilels` on `PATH`; explicit override for custom installs)
+  - [ ] `mdagile.trace.server` setting for LSP protocol tracing (standard `vscode-languageclient` convention)
+  - [ ] friendly error message / output-channel log if `agilels` can't be found or fails to start (point at `doc/installation/install.md`)
+
+- [ ] custom commands (the actual reason for a real extension)
+  - [ ] `contributes.commands` entries for the six `mdagile.jump.*` actions (see `doc/usage/lsp_task_navigation.md`)
+  - [ ] command implementations: `vscode.commands.registerCommand` → `client.sendRequest("workspace/executeCommand", { command, arguments })`, passing current document URI (+ cursor line for `next*`/`previous*`)
+  - [ ] `contributes.keybindings`: sensible defaults for the jump commands (document them, allow user override as usual via `keybindings.json`)
+  - [ ] confirm standard `textDocument/declaration`/`implementation` (`Shift+F12`/`Ctrl+F12`) keep working out of the box (no extra wiring needed, just don't break them)
+
+- [ ] packaging & distribution
+  - [ ] `vsce package` → produces a `.vsix`; decide whether this also ships from `make package`/`dist/` alongside the other `mdagile-*` packages
+  - [ ] decide on distribution channel: VS Code Marketplace vs. Open VSX vs. manual `.vsix` install only (`code --install-extension <path>.vsix`) — keep install config-file-first / no-GUI where possible
+  - [ ] versioning: tie extension version to `mdagile` release or version independently
+
+- [ ] docs
+  - [ ] rewrite `doc/installation/vscode.md` once the extension exists: install via `code --install-extension <id-or-vsix>`, minimal/no `settings.json` needed
+  - [ ] update `doc/usage/lsp_task_navigation.md` "Editor setup" section accordingly
+
 ## Auto-Git
 
 Enable automatic synchronization of a repo via git (commit, push, pull) so
