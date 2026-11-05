@@ -1241,6 +1241,12 @@ Think more about restriction of bad actions, e.g. sweeping tasks under the rag, 
   As a first step the estimation logic has to be generalized to allow estimating any task instead of just milestones
   Then this estimate needs to be exposed via LSP as an action. Finally, find suitable editor "outlet" for the received info
 
+- [ ] Filter file 
+  a summary file of tasks assigned or elligible to me. Generated locally, gitignored, managed by a daemon, but also editable by me.
+  - I get a more focused view onto tasks only relevant to me
+  - I can do all changes to tasks that I can normally make, except re-prioritizing (changing order)
+
+
 ## VS Code Extension
 
 A dedicated `mdagile` VS Code extension, replacing the generic-LSP-client
