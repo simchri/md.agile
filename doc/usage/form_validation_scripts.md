@@ -11,9 +11,9 @@ A script runs only after it was approved with `agile trust` (see README).
 Approval is per user and keyed by the script's project-relative path and
 content hash, so editing a script revokes it.
 
-Trust covers only the script file itself. Files the script imports or reads
-(helper modules, data files) are not hashed: editing them does not revoke
-trust, so review those separately.
+Trust covers only the script file itself. Scripts must be self-contained
+(see [Execution](#execution)): files they import or read are neither supported
+nor hashed, so editing them does not revoke trust.
 
 Scripts run one after another. The language server stops starting new scripts
 after 30 s per save and reports one E031 ("time budget exhausted, N tasks not
@@ -40,7 +40,18 @@ only that form's own fields; pending or unselected branch forms do not run.
 
 - One process per task carrying the form (no batching).
 - Executed directly: no shell, no arguments.
-- Environment cleared except a minimal `PATH`; working directory is the project root.
+- **Self-contained scripts only.** To make sure exactly the approved content
+  runs, the script is copied to a temporary location and executed from there.
+  There are no guarantees about that location, its name, or about files next
+  to it: `$0`, `__file__`, the interpreter's module search path and similar
+  do not point into your project, so sibling helper modules or data files are
+  not found. Importing or reading other files is discouraged and unsupported;
+  put everything the script needs into the one file.
+- **Use only the task content.** A script should base its verdict solely on
+  the JSON it receives on stdin (see [Input](#input-stdin)). Do not depend on
+  the working directory, the environment, the project's files, or the
+  network.
+- Environment cleared except a minimal `PATH`; the working directory is currently the project root, but scripts must not rely on it.
 - Subject to a timeout (default 10 s) and a stdout size cap (default 1 MiB);
   a hung or runaway script is killed and reported as a failure to run.
 - This is hardening, not an OS-level sandbox: the script can still access
