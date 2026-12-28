@@ -15,11 +15,12 @@ use crate::config::{Config, FormConfig};
 use crate::form_script::{
     Limits, PreparedScript, RunError, ScriptError, ScriptInput, ScriptOutput, TaskInfo,
 };
-use crate::parser::FileItem;
+use crate::parser::{FileItem, Location};
 use crate::rules::{ErrorCode, Issue, IssueData, NodeRef, for_each_node};
 use crate::trust::TrustStore;
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
+use std::time::Instant;
 
 /// Whether any form of the config has a validation script.
 pub fn uses_form_scripts(config: &Config) -> bool {
@@ -37,6 +38,8 @@ pub fn check_form_scripts(
     limits: &Limits,
 ) -> Vec<Issue> {
     let mut issues = Vec::new();
+    let deadline = limits.total_budget.map(|budget| Instant::now() + budget);
+    let mut skipped = SkippedTasks::default();
     let mut prepared: HashMap<&str, Result<PreparedScript, RunError>> = HashMap::new();
     for_each_node(items, |node| {
         for active in config.active_forms(node.markers()) {
@@ -45,6 +48,11 @@ pub fn check_form_scripts(
             let Some(script) = &form.validation else {
                 continue;
             };
+
+            if deadline.is_some_and(|d| Instant::now() >= d) {
+                skipped.record(node, form_name, script);
+                continue;
+            }
 
             let form_fields = form_fields(form, config);
             let input = build_script_input(node, form_name, &form_fields);
@@ -67,7 +75,46 @@ pub fn check_form_scripts(
             ));
         }
     });
+    issues.extend(skipped.into_issue());
     issues
+}
+
+/// Tasks whose scripts were not started because the pass ran out of time.
+#[derive(Default)]
+struct SkippedTasks {
+    /// Anchor of the summary issue: first skipped task, its form and script.
+    first: Option<(Location, String, String)>,
+    last_counted: Option<Location>,
+    tasks: usize,
+}
+
+impl SkippedTasks {
+    fn record(&mut self, node: NodeRef, form: &str, script: &str) {
+        let location = node.location().clone();
+        if self.first.is_none() {
+            self.first = Some((location.clone(), form.to_string(), script.to_string()));
+        }
+        // Nodes are visited in order, so a task with several forms is counted once.
+        if self.last_counted.as_ref() != Some(&location) {
+            self.tasks += 1;
+            self.last_counted = Some(location);
+        }
+    }
+
+    fn into_issue(self) -> Option<Issue> {
+        let (location, form, script) = self.first?;
+        Some(Issue {
+            location,
+            code: ErrorCode::FormScriptFailed,
+            message: format!(
+                "Validation scripts could not run: time budget exhausted, {} tasks not validated",
+                self.tasks
+            ),
+            column: 1,
+            help: Some("Save again to re-run the validation scripts.".to_string()),
+            data: Some(IssueData::FormScriptFailed { form, script }),
+        })
+    }
 }
 
 /// (toml key, display label) of each field of the form.

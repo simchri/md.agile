@@ -3,6 +3,7 @@ use crate::parser;
 use crate::trust::sha256_hex;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
+use std::time::Duration;
 use tempfile::{TempDir, tempdir};
 
 const CONFIG: &str = "\
@@ -690,4 +691,35 @@ echo '{\"valid\": true}'
     );
 
     assert!(issues.is_empty(), "{issues:?}");
+}
+
+#[test]
+fn tasks_not_reached_within_the_total_budget_yield_one_summary_issue() {
+    let script_content = "\
+#!/bin/sh
+sleep 0.4
+echo '{\"valid\": true}'
+";
+    let (dir, store) = project(script_content);
+    let file_content = "\
+- [ ] #onboarding first
+- [ ] #onboarding second
+- [ ] #onboarding third
+";
+    let limits = Limits {
+        total_budget: Some(Duration::from_millis(100)),
+        ..Limits::default()
+    };
+
+    let issues = check_form_scripts(&items(file_content), dir.path(), &config(), &store, &limits);
+
+    assert_eq!(issues.len(), 1, "{issues:?}");
+    assert_eq!(issues[0].code, ErrorCode::FormScriptFailed);
+    assert_eq!(issues[0].location.line, 2);
+    assert!(
+        issues[0]
+            .message
+            .contains("time budget exhausted, 2 tasks not validated"),
+        "{issues:?}"
+    );
 }

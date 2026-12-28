@@ -57,6 +57,9 @@ pub struct ScriptError {
 pub struct Limits {
     pub timeout: Duration,
     pub max_output_bytes: usize,
+    /// Total time for all scripts of one check pass; tasks not reached in
+    /// time are skipped. `None` means no overall limit.
+    pub total_budget: Option<Duration>,
 }
 
 impl Default for Limits {
@@ -64,6 +67,7 @@ impl Default for Limits {
         Limits {
             timeout: Duration::from_secs(10),
             max_output_bytes: 1024 * 1024,
+            total_budget: None,
         }
     }
 }

@@ -15,6 +15,11 @@ Trust covers only the script file itself. Files the script imports or reads
 (helper modules, data files) are not hashed: editing them does not revoke
 trust, so review those separately.
 
+Scripts run one after another. The language server stops starting new scripts
+after 30 s per save and reports one E031 ("time budget exhausted, N tasks not
+validated") at the first skipped task; save again to re-run. `agile check`
+has no overall limit, only the 10 s limit per script.
+
 Within one `agile check` run (or one save in the language server) each script is
 verified once and all its tasks run that same approved content. The next run
 verifies again.

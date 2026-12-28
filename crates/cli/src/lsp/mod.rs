@@ -23,6 +23,7 @@ use semantic_tokens::{TOKEN_TYPES, build_tokens};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::Duration;
 
 use log::info;
 use serde_json::Value;
@@ -337,7 +338,11 @@ impl Backend {
                 let items = parser::parse(&text, path);
                 tokio::task::spawn_blocking(move || {
                     let store = trust::load_user_store_or_empty();
-                    checker::check_form_scripts(&items, &root, &config, &store, &Limits::default())
+                    let limits = Limits {
+                        total_budget: Some(FORM_SCRIPT_BUDGET),
+                        ..Limits::default()
+                    };
+                    checker::check_form_scripts(&items, &root, &config, &store, &limits)
                 })
                 .await
                 .unwrap_or_else(|e| {
@@ -519,6 +524,10 @@ fn issue_to_diagnostic(issue: Issue, text: &str) -> Option<Diagnostic> {
 /// `previous*` commands, `currentLine` being the 0-based cursor line) and
 /// jumps by issuing a `window/showDocument` request to the client — there's
 /// no other client-visible way for a custom command to move the cursor.
+/// Total time one save may spend running form validation scripts; tasks not
+/// reached in time are reported in a single summary diagnostic.
+const FORM_SCRIPT_BUDGET: Duration = Duration::from_secs(30);
+
 const JUMP_COMMANDS: &[&str] = &[
     "mdagile.jump.highestPriorityOpen",
     "mdagile.jump.highestPriorityMy",
