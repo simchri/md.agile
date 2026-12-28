@@ -1101,9 +1101,9 @@ users don't have to think about it. Design plan: see
 - [x] example task #onboarding
   __Email:__ foo@something.com
 
-- [ ] review findings: form validation feature (review-recent-changes, commits fe34e71..3686efc)
+- [x] review findings: form validation feature (review-recent-changes, commits fe34e71..3686efc)
   Findings of the review of the script validation feature (trust store, runner, E030/E031 check, LSP on save).
-  - [ ] bugs
+  - [x] bugs
     - [-] LSP: discard script results if the document changed while the scripts ran (stale-result race in `run_form_scripts`); add a test
       lsp/mod.rs, `run_form_scripts`: reads the text, runs the scripts (up to 10 s each) and only then writes the cache.
       If the user edits during the run, `did_change` clears the cache, then the late write puts the results back:
