@@ -11,6 +11,10 @@ A script runs only after it was approved with `agile trust` (see README).
 Approval is per user and keyed by the script's project-relative path and
 content hash, so editing a script revokes it.
 
+Trust covers only the script file itself. Files the script imports or reads
+(helper modules, data files) are not hashed: editing them does not revoke
+trust, so review those separately.
+
 ## Checks
 
 `agile check` runs the script once per task carrying the form and reports
