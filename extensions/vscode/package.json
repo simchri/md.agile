@@ -118,22 +118,22 @@
     "keybindings": [
       {
         "command": "mdagile.jump.highestPriorityOpen",
-        "key": "ctrl+k t o",
+        "key": "ctrl+k o",
         "when": "mdagile.isTaskFile && editorTextFocus"
       },
       {
         "command": "mdagile.jump.highestPriorityMy",
-        "key": "ctrl+k t m",
+        "key": "ctrl+k m",
         "when": "mdagile.isTaskFile && editorTextFocus"
       },
       {
         "command": "mdagile.jump.nextOpen",
-        "key": "ctrl+k t n",
+        "key": "ctrl+k n",
         "when": "mdagile.isTaskFile && editorTextFocus"
       },
       {
         "command": "mdagile.jump.previousOpen",
-        "key": "ctrl+k t p",
+        "key": "ctrl+k p",
         "when": "mdagile.isTaskFile && editorTextFocus"
       },
       {
