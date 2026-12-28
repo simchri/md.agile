@@ -1233,7 +1233,7 @@ VS Code commands/keybindings — only an extension's own
     Both a status-bar entry and one CodeLens at the top of each task file open a quick pick of the six jumps (`mdagile.jump.pick`); setting `mdagile.codeLens.enabled`.
 
 - [ ] testing & CI
-  - [ ] integration tests with `@vscode/test-electron` + `@vscode/test-cli`: extension activates on a `.agile.md` file, diagnostics appear for an invalid task, a jump command moves the cursor
+  - [x] integration tests with `@vscode/test-electron` + `@vscode/test-cli`: extension activates on a `.agile.md` file, diagnostics appear for an invalid task, a jump command moves the cursor
     Also cover: two workspace folders start two clients without "command already exists" errors (regression: the library auto-registers every server command as a VS Code command, which clashed with the `mdagile.jump.*` wrappers).
 
 - [ ] packaging & distribution

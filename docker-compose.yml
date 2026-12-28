@@ -186,13 +186,20 @@ services:
          target: /usr/local/cargo/registry
 
   # Node toolchain for the VS Code extension (extensions/vscode), used by the
-  # Makefile (test-vscode/build-vscode). A stock Node image, referenced by
-  # digest (static, same version every time), instead of extending the Rust
-  # dev image. Non-interactive, no host dotfiles; only the source tree is
-  # mounted. HOME and the npm cache are on tmpfs, because the host UID has no
-  # account/home directory in this image.
+  # Makefile (test-vscode/test-vscode-integration/build-vscode). Built from
+  # docker/Dockerfile.vscode: a stock Node image (by digest) plus Xvfb and the
+  # Electron libraries needed to run VS Code for the integration tests.
+  # Non-interactive, no host dotfiles; only the source tree is mounted. HOME
+  # and the npm cache are on tmpfs, because the host UID has no account/home
+  # directory in this image. The downloaded VS Code lives in the (git-ignored)
+  # extensions/vscode/.vscode-test, so it is cached between runs.
   vscode-container:
-    image: node@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e # node:22-bookworm-slim
+    build:
+      context: ./
+      dockerfile: ./docker/Dockerfile.vscode
+    image: mdagile-vscode-env
+    init: true # reap Electron/Xvfb child processes so xvfb-run can exit
+    shm_size: 1gb # Electron needs more than docker's default 64mb /dev/shm
     entrypoint: ["/bin/bash"]
     user: "${UID:?error}:${UID:?error}"
     working_dir: ${PWD:?error}/extensions/vscode

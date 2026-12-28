@@ -9,10 +9,11 @@
 #   make build-release  - release-build the cli+lsp (cargo) and the gui (dx bundle)
 #   make package        - assemble mdagile-cli, mdagile-lsp, mdagile-gui, mdagile-autogit .deb/.rpm packages into dist/
 #   make smoketest-install - install the built packages into disposable containers and sanity-check them
-#   make test           - run test-mdagile, test-autogit and test-vscode
+#   make test           - run test-mdagile, test-autogit, test-vscode and test-vscode-integration
 #   make test-mdagile   - run the full cargo test suite
 #   make test-autogit   - run the autogit bats suite
 #   make test-vscode    - typecheck, lint, format-check and build the VS Code extension
+#   make test-vscode-integration - run the VS Code extension's integration tests (real VS Code, headless) against a freshly built agilels
 #   make build-vscode   - production-bundle the VS Code extension (extensions/vscode/out)
 
 SHELL := bash
@@ -39,7 +40,7 @@ COMPOSE_RUN := docker compose run --rm -T $(COMPOSE_SERVICE) -c
 
 VERSION := $(shell sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 
-.PHONY: help toolchain build-release test test-mdagile test-autogit test-vscode build-vscode package clean-package detect-packaging-system install smoketest-install
+.PHONY: help toolchain build-release test test-mdagile test-autogit test-vscode test-vscode-integration build-vscode package clean-package detect-packaging-system install smoketest-install
 
 .DEFAULT_GOAL := help
 
@@ -62,8 +63,8 @@ build-release: toolchain
 # in docker-compose.yml), separate from the Rust dev image above.
 VSCODE_RUN := docker compose run --rm -T vscode-container -c
 
-## Run the full cargo test suite, the autogit bats suite and the VS Code extension checks.
-test: test-mdagile test-autogit test-vscode
+## Run the full cargo test suite, the autogit bats suite and the VS Code extension checks and integration tests.
+test: test-mdagile test-autogit test-vscode test-vscode-integration
 
 ## Run the full cargo test suite (unit, integration, doc tests).
 test-mdagile: toolchain
@@ -76,6 +77,14 @@ test-autogit: toolchain
 ## Typecheck, lint, format-check and build the VS Code extension (extensions/vscode).
 test-vscode:
 	$(VSCODE_RUN) "set -euo pipefail && npm ci && npm run check && npm run build"
+
+## Run the VS Code extension integration tests (real VS Code under Xvfb, against a debug-built agilels).
+# agilels is built in the Rust dev image and reaches the Node container through
+# the shared source tree mount (target/debug/agilels, same path in both).
+test-vscode-integration: toolchain
+	$(COMPOSE_RUN) "cargo build -p mdagile --bin agilels"
+	docker compose build vscode-container
+	$(VSCODE_RUN) "set -euo pipefail && npm ci && AGILELS_PATH='$(CURDIR)/target/debug/agilels' xvfb-run -a npm run test:integration"
 
 ## Production-bundle the VS Code extension into extensions/vscode/out.
 build-vscode:

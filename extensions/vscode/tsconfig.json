@@ -4,10 +4,11 @@
     "target": "ES2022",
     "lib": ["ES2022"],
     "strict": true,
+    "types": ["node", "mocha"],
     "noEmit": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src"]
+  "include": ["src", "test"]
 }

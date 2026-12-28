@@ -10,3 +10,8 @@ eslint.config.mjs
 package-lock.json
 **/*.map
 examples/**
+out-test/
+.vscode-test/
+.vscode-test.mjs
+test/**
+esbuild.test.mjs

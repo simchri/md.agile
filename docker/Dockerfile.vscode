@@ -1,0 +1,31 @@
+# Node toolchain for the VS Code extension (extensions/vscode), plus what the
+# integration tests need to run a real VS Code (Electron) headless: Xvfb and
+# the shared libraries Electron links against.
+# Based on trixie (same glibc as the Rust dev image), so an `agilels` built
+# there runs in this container. Referenced by digest (static, same version
+# every time).
+FROM node@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298
+
+RUN apt-get update && apt-get install --yes --no-install-recommends \
+      ca-certificates \
+      git \
+      xvfb \
+      xauth \
+      libasound2 \
+      libatk-bridge2.0-0 \
+      libatk1.0-0 \
+      libcups2 \
+      libdrm2 \
+      libgbm1 \
+      libgtk-3-0 \
+      libnss3 \
+      libxcomposite1 \
+      libxdamage1 \
+      libxfixes3 \
+      libxkbcommon0 \
+      libxrandr2 \
+      libxss1 \
+      libxtst6 \
+    && rm -rf /var/lib/apt/lists/*
+
+ENTRYPOINT ["/bin/bash"]
