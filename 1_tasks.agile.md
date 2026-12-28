@@ -1237,6 +1237,7 @@ VS Code commands/keybindings — only an extension's own
 
 - [ ] testing & CI
   - [ ] integration tests with `@vscode/test-electron` + `@vscode/test-cli`: extension activates on a `.agile.md` file, diagnostics appear for an invalid task, a jump command moves the cursor
+    Also cover: two workspace folders start two clients without "command already exists" errors (regression: the library auto-registers every server command as a VS Code command, which clashed with the `mdagile.jump.*` wrappers).
 
 - [ ] packaging & distribution
   - [ ] `vsce package` → produces a `.vsix`; decide whether this also ships from `make package`/`dist/` alongside the other `mdagile-*` packages

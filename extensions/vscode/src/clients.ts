@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import {
+  ExecuteCommandRequest,
   LanguageClient,
   type DocumentSelector,
 } from "vscode-languageclient/node";
@@ -128,6 +129,12 @@ export class ClientManager {
         traceOutputChannel: this.output,
       },
     );
+
+    // By default the library registers every command the server advertises as
+    // a VS Code command of the same name. Ours (src/jump.ts) wrap them, add the
+    // arguments and report "no target", and the library's registration would
+    // also fail for a second client (multi-root) because the names are taken.
+    client.getFeature(ExecuteCommandRequest.method).register = () => {};
 
     try {
       await client.start();
