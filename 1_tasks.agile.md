@@ -1148,16 +1148,16 @@ users don't have to think about it. Design plan: see
       form_script/mod.rs: `RunError::Spawn` is also used for read and wait errors, so its message "could not start script" is wrong for them.
     - [x] rename `IssueData::FormValidationFailed.field` to `field_key` (other variants carry labels)
       rules/mod.rs: this variant holds a field key, while the other `IssueData` variants hold labels.
-    - [ ] optional: `FieldKey` newtype for script input/output field keys
+    - [-] optional: `FieldKey` newtype for script input/output field keys
       `ScriptInput.form`, the script path and the field keys are plain `String`s. Passing a label where a key is expected compiles fine -- exactly the bug fixed in 3686efc.
-    - [ ] optional: split `form_script/mod.rs` into types and runner
+    - [-] optional: split `form_script/mod.rs` into types and runner
       form_script/mod.rs (209 lines) mixes the JSON types, the error type and the process runner. Borderline.
-  - [ ] tests
+  - [x] tests
     - [x] cover subtask nodes, an unknown field key reported by a script, and the stale-result race
       Current gaps in the unit/acceptance tests of the validation feature.
       done: subtask nodes and unknown field key. The stale-result race test is dropped together with the cancelled race bug above.
       Also: acceptance tests e030.rs and the trust acceptance test repeat a lot of project setup (allowed by the project's independence rule, no action needed).
-  - [ ] design decisions to settle
+  - [x] design decisions to settle
     - [x] report one E031 per script per file instead of one per task
       An untrusted or failing script currently gives one E031 per task, so a file with 50 tasks shows 50 identical errors.
       Proposed: one E031 per script per file.
