@@ -15,6 +15,10 @@ Trust covers only the script file itself. Files the script imports or reads
 (helper modules, data files) are not hashed: editing them does not revoke
 trust, so review those separately.
 
+Within one `agile check` run (or one save in the language server) each script is
+verified once and all its tasks run that same approved content. The next run
+verifies again.
+
 ## Checks
 
 `agile check` runs the script once per task carrying the form and reports

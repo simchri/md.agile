@@ -13,12 +13,12 @@
 
 use crate::config::{Config, FormConfig};
 use crate::form_script::{
-    Limits, RunError, ScriptError, ScriptInput, ScriptOutput, TaskInfo, run_script,
+    Limits, PreparedScript, RunError, ScriptError, ScriptInput, ScriptOutput, TaskInfo,
 };
 use crate::parser::FileItem;
 use crate::rules::{ErrorCode, Issue, IssueData, NodeRef, for_each_node};
 use crate::trust::TrustStore;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 
 /// Whether any form of the config has a validation script.
@@ -26,6 +26,9 @@ pub fn uses_form_scripts(config: &Config) -> bool {
     config.forms.values().any(|f| f.validation.is_some())
 }
 
+/// Runs the form scripts for one check pass. Each distinct script is verified
+/// and frozen once, so all its tasks in this pass run the same approved
+/// bytes; the next pass starts from scratch and re-verifies.
 pub fn check_form_scripts(
     items: &[FileItem],
     root: &Path,
@@ -34,6 +37,7 @@ pub fn check_form_scripts(
     limits: &Limits,
 ) -> Vec<Issue> {
     let mut issues = Vec::new();
+    let mut prepared: HashMap<&str, Result<PreparedScript, RunError>> = HashMap::new();
     for_each_node(items, |node| {
         for active in config.active_forms(node.markers()) {
             let form_name = active.name;
@@ -44,7 +48,16 @@ pub fn check_form_scripts(
 
             let form_fields = form_fields(form, config);
             let input = build_script_input(node, form_name, &form_fields);
-            let result = run_script(root, script, &input, store, limits);
+            let prepared = prepared
+                .entry(script.as_str())
+                .or_insert_with(|| PreparedScript::prepare(root, script, store));
+            let mut run_error = None;
+            let result = match prepared {
+                Ok(script_copy) => script_copy
+                    .run(root, &input, limits)
+                    .map_err(|e| &*run_error.insert(e)),
+                Err(error) => Err(&*error),
+            };
             issues.extend(verdict_issues(
                 node,
                 form_name,
@@ -98,7 +111,7 @@ fn verdict_issues(
     form_name: &str,
     script: &str,
     form_fields: &[(&str, &str)],
-    result: Result<ScriptOutput, RunError>,
+    result: Result<ScriptOutput, &RunError>,
 ) -> Vec<Issue> {
     match result {
         Ok(output) if output.valid => vec![],
@@ -116,7 +129,7 @@ fn verdict_issues(
                 .map(|error| validation_failed(node, form_name, form_fields, error))
                 .collect()
         }
-        Err(error) => vec![script_failed(node, form_name, script, &error)],
+        Err(error) => vec![script_failed(node, form_name, script, error)],
     }
 }
 

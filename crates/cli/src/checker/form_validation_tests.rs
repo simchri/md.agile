@@ -667,3 +667,27 @@ echo '{\"valid\": false, \"errors\": [{\"message\": \"bad\"}]}'
 
     assert_eq!(issues.len(), 1);
 }
+
+#[test]
+fn every_task_of_a_pass_runs_the_script_that_was_approved_at_its_start() {
+    let script_content = "\
+#!/bin/sh
+echo '# edited while running' >> validate.sh
+echo '{\"valid\": true}'
+";
+    let (dir, store) = project(script_content);
+    let file_content = "\
+- [ ] #onboarding first
+- [ ] #onboarding second
+";
+
+    let issues = check_form_scripts(
+        &items(file_content),
+        dir.path(),
+        &config(),
+        &store,
+        &Limits::default(),
+    );
+
+    assert!(issues.is_empty(), "{issues:?}");
+}

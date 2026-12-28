@@ -284,14 +284,11 @@ echo '{\"valid\": true}'
     let (dir, store) = project_with_script(script_content);
     let script_path = dir.path().join("validate.sh");
 
-    let _ = run_script_with_hook(
-        dir.path(),
-        "validate.sh",
-        &input(),
-        &store,
-        &Limits::default(),
-        || fs::write(&script_path, tampered_content).unwrap(),
-    );
+    let prepared = PreparedScript::prepare_with_hook(dir.path(), "validate.sh", &store, || {
+        fs::write(&script_path, tampered_content).unwrap()
+    })
+    .unwrap();
+    let _ = prepared.run(dir.path(), &input(), &Limits::default());
 
     assert!(!dir.path().join("tampered_ran").exists());
 }

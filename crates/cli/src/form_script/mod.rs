@@ -179,6 +179,53 @@ fn spawn_retrying_busy(executable: &Path, root: &Path) -> Result<Child, RunError
     }
 }
 
+/// A script that passed the path and trust checks, frozen as a private
+/// executable copy of the approved bytes. Prepare it once and [`run`] it for
+/// every task of one check pass; the copy is removed on drop.
+///
+/// [`run`]: PreparedScript::run
+pub struct PreparedScript(ExecutableCopy);
+
+impl PreparedScript {
+    pub fn prepare(root: &Path, script: &str, store: &TrustStore) -> Result<Self, RunError> {
+        Self::prepare_with_hook(root, script, store, || {})
+    }
+
+    /// `after_trust_check` runs between verifying the script's hash and
+    /// freezing it -- the window in which the file could be tampered with.
+    /// Tests use it to simulate that.
+    fn prepare_with_hook(
+        root: &Path,
+        script: &str,
+        store: &TrustStore,
+        after_trust_check: impl FnOnce(),
+    ) -> Result<Self, RunError> {
+        let fp = fingerprint(root, script).map_err(|e| match e {
+            FingerprintError::Path(e) => RunError::Path(e),
+            FingerprintError::Read(e) => RunError::Io(e),
+        })?;
+        if !store.is_trusted(script, &fp.sha256) {
+            return Err(RunError::Untrusted);
+        }
+        after_trust_check();
+
+        // Execute the bytes that were hashed, not whatever the path holds now.
+        ExecutableCopy::create(&fp.content)
+            .map(PreparedScript)
+            .map_err(RunError::Io)
+    }
+
+    pub fn run(
+        &self,
+        root: &Path,
+        input: &ScriptInput,
+        limits: &Limits,
+    ) -> Result<ScriptOutput, RunError> {
+        run_executable(self.0.path(), root, input, limits)
+    }
+}
+
+/// One-off convenience: prepare and run in a single step.
 pub fn run_script(
     root: &Path,
     script: &str,
@@ -186,32 +233,16 @@ pub fn run_script(
     store: &TrustStore,
     limits: &Limits,
 ) -> Result<ScriptOutput, RunError> {
-    run_script_with_hook(root, script, input, store, limits, || {})
+    PreparedScript::prepare(root, script, store)?.run(root, input, limits)
 }
 
-/// `after_trust_check` runs between verifying the script's hash and starting
-/// it -- the window in which the file could be tampered with. Tests use it to
-/// simulate that.
-fn run_script_with_hook(
+fn run_executable(
+    executable: &Path,
     root: &Path,
-    script: &str,
     input: &ScriptInput,
-    store: &TrustStore,
     limits: &Limits,
-    after_trust_check: impl FnOnce(),
 ) -> Result<ScriptOutput, RunError> {
-    let fp = fingerprint(root, script).map_err(|e| match e {
-        FingerprintError::Path(e) => RunError::Path(e),
-        FingerprintError::Read(e) => RunError::Io(e),
-    })?;
-    if !store.is_trusted(script, &fp.sha256) {
-        return Err(RunError::Untrusted);
-    }
-    after_trust_check();
-
-    // Execute the bytes that were hashed, not whatever the path holds now.
-    let executable = ExecutableCopy::create(&fp.content).map_err(RunError::Io)?;
-    let mut child = spawn_retrying_busy(executable.path(), root)?;
+    let mut child = spawn_retrying_busy(executable, root)?;
 
     let payload = serde_json::to_vec(input).expect("script input is always serializable");
     let mut stdin = child.stdin.take().expect("stdin was piped");
