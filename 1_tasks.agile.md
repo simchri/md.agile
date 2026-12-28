@@ -1029,7 +1029,7 @@ users don't have to think about it. Design plan: see
   - [x] README.md
 
 ## Forms / Form Fields?
-- [ ] Forms & Fields
+- [x] Forms & Fields
   (see README.vision.md "Forms & Fields")
   - [x] config: parse `[Field.X]` entries
   - [x] config: parse `[Form.X]` entries
