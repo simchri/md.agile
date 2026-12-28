@@ -18,7 +18,7 @@
 SHELL := bash
 
 # docker-compose service used for all container commands. "build-container" is
-# a minimal, non-interactive service (no .ssh/.gitconfig/.claude/.copilot, no
+# a minimal, non-interactive service (no .ssh/.gitconfig, no
 # DISPLAY/GPU/sudo) so these targets only need Docker and the source tree -
 # see docker-compose.yml for the interactive "dev-container*" alternatives.
 COMPOSE_SERVICE ?= build-container

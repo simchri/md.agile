@@ -8,7 +8,7 @@ x-build: &dev-image-build
 services:
   # Minimal, non-interactive service used by the Makefile (test/build-release/
   # package/install). It only needs Docker and the source tree: no host
-  # dotfiles (.ssh/.gitconfig/.claude/.copilot), no /etc/passwd|shadow|group,
+  # dotfiles (.ssh/.gitconfig), no /etc/passwd|shadow|group,
   # no DISPLAY/GPU/privileged access. The image already has a user account
   # matching the host UID (baked in at `docker build` time via `useradd -m -u
   # ${UID}` in docker/Dockerfile), so none of those host-side mounts are
@@ -39,8 +39,8 @@ services:
          target: /usr/local/cargo/registry
 
   # Interactive developer shell (used via the `devenv` wrapper), with GPU
-  # passthrough, GUI forwarding, host SSH/git identity, sudo-via-host-password,
-  # and AI assistant config mounted for convenience. Not used by the Makefile.
+  # passthrough, GUI forwarding, host SSH/git identity and
+  # sudo-via-host-password. Not used by the Makefile.
   dev-container:
     build: *dev-image-build
     image: mdagile-dev-env
@@ -101,20 +101,6 @@ services:
        - type: bind
          source: /home/${USER:?error}/.ssh
          target: /home/${USER:?error}/.ssh
-         read_only: false
-         bind:
-           create_host_path: false
-
-       - type: bind
-         source: /home/${USER:?error}/.claude
-         target: /home/${USER:?error}/.claude
-         read_only: false
-         bind:
-           create_host_path: false
-
-       - type: bind
-         source: /home/${USER:?error}/.copilot
-         target: /home/${USER:?error}/.copilot
          read_only: false
          bind:
            create_host_path: false
@@ -184,20 +170,6 @@ services:
        - type: bind
          source: /home/${USER:?error}/.ssh
          target: /home/${USER:?error}/.ssh
-         read_only: false
-         bind:
-           create_host_path: false
-
-       - type: bind
-         source: /home/${USER:?error}/.claude
-         target: /home/${USER:?error}/.claude
-         read_only: false
-         bind:
-           create_host_path: false
-
-       - type: bind
-         source: /home/${USER:?error}/.copilot
-         target: /home/${USER:?error}/.copilot
          read_only: false
          bind:
            create_host_path: false
