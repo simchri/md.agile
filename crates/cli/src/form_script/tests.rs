@@ -390,3 +390,48 @@ echo '{\"valid\": true}'
     assert!(message.contains("TMPDIR"), "{message}");
     assert!(message.contains("noexec"), "{message}");
 }
+
+#[test]
+fn stale_files_from_a_previous_process_with_the_same_pid_do_not_block_a_run() {
+    let script_content = "\
+#!/bin/sh
+echo '{\"valid\": true}'
+";
+    let (dir, store) = project_with_script(script_content);
+    let temp_dir = tempdir().unwrap();
+    // Leftovers of a killed run whose pid was reused: occupy the upcoming names.
+    let next = COPY_COUNTER.load(Ordering::Relaxed);
+    for n in next..next + 200 {
+        let name = format!("mdagile-script-{}-{n}", std::process::id());
+        fs::write(temp_dir.path().join(name), "stale").unwrap();
+    }
+
+    let prepared =
+        PreparedScript::prepare_in(temp_dir.path(), dir.path(), "validate.sh", &store).unwrap();
+    let output = prepared
+        .run(dir.path(), &input(), &Limits::default())
+        .unwrap();
+
+    assert!(output.valid);
+}
+
+#[test]
+fn a_relative_temp_directory_still_runs_the_script() {
+    let script_content = "\
+#!/bin/sh
+echo '{\"valid\": true}'
+";
+    let (dir, store) = project_with_script(script_content);
+    let temp_dir = tempfile::tempdir_in(".").unwrap();
+    let cwd = std::env::current_dir().unwrap();
+    let relative_temp_dir = temp_dir.path().strip_prefix(&cwd).unwrap();
+    assert!(relative_temp_dir.is_relative());
+
+    let prepared =
+        PreparedScript::prepare_in(relative_temp_dir, dir.path(), "validate.sh", &store).unwrap();
+    let output = prepared
+        .run(dir.path(), &input(), &Limits::default())
+        .unwrap();
+
+    assert!(output.valid);
+}

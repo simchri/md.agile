@@ -139,25 +139,34 @@ fn capture(mut stream: impl Read + Send + 'static, max: usize) -> mpsc::Receiver
     rx
 }
 
+static COPY_COUNTER: AtomicU64 = AtomicU64::new(0);
+
 /// A private, executable copy of the approved script bytes, removed on drop.
 struct ExecutableCopy(PathBuf);
 
 impl ExecutableCopy {
     fn create(dir: &Path, content: &[u8]) -> std::io::Result<Self> {
         use std::os::unix::fs::OpenOptionsExt;
-        static COUNTER: AtomicU64 = AtomicU64::new(0);
-        let name = format!(
-            "mdagile-script-{}-{}",
-            std::process::id(),
-            COUNTER.fetch_add(1, Ordering::Relaxed)
-        );
-        let path = dir.join(name);
-        // `create_new` refuses to follow a pre-planted file or symlink.
-        let mut file = std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .mode(0o700)
-            .open(&path)?;
+        // `create_new` refuses to follow a pre-planted file or symlink. A name
+        // can already exist as a leftover of a killed process whose pid was
+        // reused, so take the next one.
+        let (path, mut file) = loop {
+            let name = format!(
+                "mdagile-script-{}-{}",
+                std::process::id(),
+                COPY_COUNTER.fetch_add(1, Ordering::Relaxed)
+            );
+            let path = dir.join(name);
+            match std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .mode(0o700)
+                .open(&path)
+            {
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                other => break (path, other?),
+            }
+        };
         let copy = ExecutableCopy(path);
         file.write_all(content)?;
         Ok(copy)
@@ -223,7 +232,15 @@ impl PreparedScript {
         script: &str,
         store: &TrustStore,
     ) -> Result<Self, RunError> {
-        Self::prepare_with_hook(temp_dir, root, script, store, || {})
+        // The script is spawned with the project root as working directory, so
+        // a relative temp path must be made absolute first.
+        let temp_dir = temp_dir
+            .canonicalize()
+            .map_err(|source| RunError::TempDir {
+                dir: temp_dir.to_path_buf(),
+                source,
+            })?;
+        Self::prepare_with_hook(&temp_dir, root, script, store, || {})
     }
 
     /// `after_trust_check` runs between verifying the script's hash and
