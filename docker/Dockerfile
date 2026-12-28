@@ -1,6 +1,6 @@
 # FROM rustlang/rust:nightly-trixie-slim
 # ref by digest (static, ensure always get the same version)
-FROM rustlang/rust@sha256:abcd6e8ab04df97c789b48172c6b55fdc2799f7e6440f9bb515a3191819a416c
+FROM rustlang/rust@sha256:fb3c339182a7f4cf4af2ea8e0c6659141c66f4438e95a2f3bde11f74e08e8732
 
 ARG USER
 ARG UID
@@ -14,7 +14,7 @@ RUN chown -R ${UID} /home/${USER}
 # 1.18.1 is the latest release still locked to cargo-platform@0.3.2/vergen@9.1.0
 # (rustc 1.88 each), which this toolchain satisfies. Bump this together with
 # the FROM digest above if the base image's rustc is ever upgraded.
-RUN cargo install cargo-binstall@1.18.1 --locked
+RUN cargo install cargo-binstall@1.31.0 --locked
 
 RUN apt-get update && apt-get install --yes \
       bash=5.2.37-2+b10 \
@@ -39,7 +39,7 @@ RUN apt-get update && apt-get install --yes \
       vim=2:9.1.1230-2+deb13u2 \
       wget=1.25.0-2
 
-RUN cargo binstall dioxus-cli@0.7.7
+RUN cargo binstall dioxus-cli@0.7.12
 
 RUN rustup component add rust-analyzer
 RUN rust-analyzer --version

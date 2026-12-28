@@ -1218,6 +1218,16 @@ VS Code commands/keybindings — only an extension's own
   - [x] version handshake: warn if the installed `agilels` is older/newer than the extension supports (e.g. missing `mdagile.jump.*` commands)
     Decided: capability check (all six `mdagile.jump.*` commands must be advertised) instead of a version table; the server version is logged to the output channel.
 
+- [x] VS Code extension: automated integration tests
+  - [x] run the extension in a real headless VS Code via `@vscode/test-cli` (tests in `extensions/vscode/test/`): diagnostic for an invalid task, `nextOpen` jump, jump in both folders of a two-folder workspace
+  - [x] `docker/Dockerfile.vscode` (Node + Xvfb + Electron libs) for `vscode-container`; `make test-vscode-integration` builds `agilels` in the dev image and passes it via the shared mount; part of `make test`
+
+- [x] pin dev environment dependencies
+  - [x] pin the VS Code version used by the integration tests, exact npm versions for the new test dependencies, and exact apt versions in `docker/Dockerfile.vscode`
+
+- [x] make targets for updating the pinned dev environment (modelled on `../buckett`)
+  - [x] `scripts/update/*.bash` and `make update-*` targets (`update-docker-image`, `update-debs`, `update-cargo-tools`, `update-vscode-version`, `update-containers`, `update-cargo-deps`, `update-npm-deps`, `update-all`); apt packages in `docker/Dockerfile` are now pinned too; documented in `doc/development/updating_dependencies.md`
+
 - [ ] custom commands (the actual reason for a real extension)
   - [x] `contributes.commands` entries for the six `mdagile.jump.*` actions (see `doc/usage/lsp_task_navigation.md`)
   - [x] command implementations: `vscode.commands.registerCommand` → `client.sendRequest("workspace/executeCommand", { command, arguments })`, passing current document URI (+ cursor line for `next*`/`previous*`)
