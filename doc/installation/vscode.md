@@ -58,3 +58,20 @@ never approves scripts on your behalf (see
 
 The extension does not support virtual workspaces (e.g. remote repositories
 opened without a local checkout); the language server needs a real file system.
+
+## File association and keybindings
+
+`*.agile.md` files keep VS Code's `markdown` language mode, so the Markdown
+preview and all Markdown extensions continue to work; no `files.associations`
+entry is needed. A file can only have one language id, so the `mdagile`
+extension instead sets the context key `mdagile.isTaskFile` while an
+`*.agile.md` file is the active editor. Use it in `keybindings.json` to bind
+keys for mdagile files only:
+
+```json
+{
+  "key": "ctrl+alt+n",
+  "command": "mdagile.jump.nextOpen",
+  "when": "mdagile.isTaskFile"
+}
+```

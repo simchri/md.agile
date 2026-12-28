@@ -1199,8 +1199,11 @@ VS Code commands/keybindings — only an extension's own
   - [x] document that VS Code workspace trust and `agile trust` are independent; the extension never trusts scripts on the user's behalf (E031 "not trusted" already points to `agile trust`)
 
 - [ ] language registration
-  - [ ] `contributes.languages`: register a `mdagile` language id with the `*.agile.md` filename pattern, so users don't need `files.associations` in their own `settings.json`
-  - [ ] decide: base grammar on plain `markdown` (TextMate grammar injection) vs. a dedicated grammar, so normal Markdown editing features (preview, etc.) still work on `.agile.md` files
+  - [-] `contributes.languages`: register a `mdagile` language id with the `*.agile.md` filename pattern, so users don't need `files.associations` in their own `settings.json`
+    Cancelled: a file has only one language id, and registering `mdagile` would take `.agile.md` files away from `markdown` (preview, Markdown extensions). `.agile.md` stays `markdown`; no `files.associations` is needed either way.
+  - [x] decide: base grammar on plain `markdown` (TextMate grammar injection) vs. a dedicated grammar, so normal Markdown editing features (preview, etc.) still work on `.agile.md` files
+    Decided: no new grammar, files stay plain `markdown`; mdagile-specific highlighting comes from the server's semantic tokens.
+  - [x] context key `mdagile.isTaskFile` (set by the extension for `*.agile.md` editors), so keybindings/menus can target mdagile files only via `when`; activation events `onLanguage:markdown` + `workspaceContains:**/*.agile.md` instead of the unregistered `onLanguage:mdagile`
   - [ ] client `documentSelector` by file pattern (`**/*.agile.md`), not only by language id, so the LSP also attaches if the language id is plain `markdown`
   - [ ] `documentSelector` also includes the config files the server tracks (`mdagile.toml`, see `CONFIG_FILE_NAMES` in `lsp/mod.rs`), since the server validates them as documents (`is_config_uri`)
   - [ ] semantic tokens: the legend uses standard types (keyword/property/parameter/number) — verify in a real theme that they stay distinguishable on top of the Markdown grammar; add `contributes.semanticTokenScopes` fallbacks if not

@@ -23,7 +23,7 @@
     }
   },
   "activationEvents": [
-    "onLanguage:mdagile",
+    "onLanguage:markdown",
     "workspaceContains:**/*.agile.md"
   ],
   "scripts": {
