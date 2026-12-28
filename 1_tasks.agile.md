@@ -1228,7 +1228,7 @@ VS Code commands/keybindings — only an extension's own
 - [x] make targets for updating the pinned dev environment (modelled on `../buckett`)
   - [x] `scripts/update/*.bash` and `make update-*` targets (`update-docker-image`, `update-debs`, `update-cargo-tools`, `update-vscode-version`, `update-containers`, `update-cargo-deps`, `update-npm-deps`, `update-all`); apt packages in `docker/Dockerfile` are now pinned too; documented in `doc/development/updating_dependencies.md`
 
-- [ ] custom commands (the actual reason for a real extension)
+- [x] custom commands (the actual reason for a real extension)
   - [x] `contributes.commands` entries for the six `mdagile.jump.*` actions (see `doc/usage/lsp_task_navigation.md`)
   - [x] command implementations: `vscode.commands.registerCommand` → `client.sendRequest("workspace/executeCommand", { command, arguments })`, passing current document URI (+ cursor line for `next*`/`previous*`)
   - [x] verify the server's `window/showDocument` jump end-to-end in VS Code (cursor line, reveal, focus); when there is no target the server returns `false` — show an information message (e.g. "no open task found") instead of failing silently
@@ -1242,19 +1242,22 @@ VS Code commands/keybindings — only an extension's own
   - [x] optional, later: status-bar item / CodeLens for "next task"
     Both a status-bar entry and one CodeLens at the top of each task file open a quick pick of the six jumps (`mdagile.jump.pick`); setting `mdagile.codeLens.enabled`.
 
-- [ ] testing & CI
+- [x] testing & CI
   - [x] integration tests with `@vscode/test-electron` + `@vscode/test-cli`: extension activates on a `.agile.md` file, diagnostics appear for an invalid task, a jump command moves the cursor
     Also cover: two workspace folders start two clients without "command already exists" errors (regression: the library auto-registers every server command as a VS Code command, which clashed with the `mdagile.jump.*` wrappers).
 
-- [ ] packaging & distribution
-  - [ ] `vsce package` → produces a `.vsix`; decide whether this also ships from `make package`/`dist/` alongside the other `mdagile-*` packages
-  - [ ] decide on distribution channel: VS Code Marketplace vs. Open VSX vs. manual `.vsix` install only (`code --install-extension <path>.vsix`) — keep install config-file-first / no-GUI where possible
-  - [ ] decide: bundle `agilels` in a platform-specific `.vsix` (`vsce package --target`; removes the PATH problem, multiplies the build matrix) vs. requiring `mdagile-lsp` separately. Recommended first step: do not bundle, document the dependency
-  - [ ] manifest metadata for any channel: `publisher`, `repository`, `license`, `icon`, `categories`, `keywords`; extension `README.md` and `CHANGELOG.md`
-  - [ ] versioning: tie extension version to `mdagile` release or version independently
+- [x] packaging & distribution
+  - [x] `vsce package` → produces a `.vsix`; decide whether this also ships from `make package`/`dist/` alongside the other `mdagile-*` packages
+  - [x] decide on distribution channel: VS Code Marketplace vs. Open VSX vs. manual `.vsix` install only (`code --install-extension <path>.vsix`) — keep install config-file-first / no-GUI where possible
+    don't distribute via marketplace. For now only build installable packages in this repo
+  - [x] decide: bundle `agilels` in a platform-specific `.vsix` (`vsce package --target`; removes the PATH problem, multiplies the build matrix) vs. requiring `mdagile-lsp` separately. Recommended first step: do not bundle, document the dependency
+    don't bundle. agilels binaries are a dependency for the extension
+    Ensure the extension publishes useful errors to the user when binaries are not available
+  - [x] manifest metadata for any channel: `publisher`, `repository`, `license`, `icon`, `categories`, `keywords`; extension `README.md` and `CHANGELOG.md`
+  - [x] versioning: tie extension version to `mdagile` release or version independently
 
 - [ ] docs
-  - [ ] rewrite `doc/installation/vscode.md` once the extension exists: install via `code --install-extension <id-or-vsix>`, minimal/no `settings.json` needed
+  - [x] rewrite `doc/installation/vscode.md` once the extension exists: install via `code --install-extension <id-or-vsix>`, minimal/no `settings.json` needed
   - [ ] update `doc/usage/lsp_task_navigation.md` "Editor setup" section accordingly
   - [ ] `doc/installation/install.md` mentions the extension; the extension README links back to it
 

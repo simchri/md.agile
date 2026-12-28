@@ -100,3 +100,16 @@ echo ""
 echo "  $uninstall_cmd"
 echo ""
 echo "-----------------------------------------------------------------"
+
+# The VS Code extension is a plain .vsix (not distributed via a marketplace).
+# Optional: only installed when the `code` CLI is available.
+VSIX="$DIST_DIR/mdagile-vscode-${VERSION}.vsix"
+if [ ! -f "$VSIX" ]; then
+  echo "Note: $VSIX not found (run 'make package-vscode'); skipping the VS Code extension."
+elif command -v code >/dev/null 2>&1; then
+  echo "Installing the VS Code extension: code --install-extension $VSIX --force"
+  code --install-extension "$VSIX" --force
+else
+  echo "Note: the 'code' command was not found on PATH; skipping the VS Code extension."
+  echo "To install it later: code --install-extension $VSIX"
+fi

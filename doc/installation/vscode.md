@@ -1,14 +1,16 @@
 # VS Code Setup
 
-There's no dedicated `mdagile` VS Code extension yet, so `agilels` must be
-wired up through a generic LSP client extension, e.g.
-[`vscode-generic-lsp-client`](https://marketplace.visualstudio.com/items?itemName=arcanis.vscode-zipfs)-style
-setup or a small custom extension. Make sure `agilels` is on `PATH` first
-(see [install.md](install.md)). At minimum, the client needs to:
+The `mdagile` VS Code extension is built into `dist/mdagile-vscode-<version>.vsix`
+by `make package-vscode` (it is not published on a marketplace). `make install`
+installs it automatically when the `code` command is on your `PATH`; otherwise:
 
-- Register `agilels` as the language server for `*.agile.md` files.
-- Start it with `cmd: "agilels"`, `args: []`, and the workspace root as
-  `rootUri`.
+```
+code --install-extension dist/mdagile-vscode-<version>.vsix
+```
+
+The extension does not bundle `agilels`: install it first (see
+[install.md](install.md)). If it is not found, the extension shows an error;
+point the setting `mdagile.serverPath` to the executable.
 
 ## Jump-to-task navigation
 

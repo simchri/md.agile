@@ -3,8 +3,25 @@
   "displayName": "mdagile",
   "description": "VS Code support for mdagile task files (*.agile.md)",
   "version": "0.1.0",
+  "publisher": "mdagile",
   "license": "MIT",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/simchri/md.agile.git",
+    "directory": "extensions/vscode"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "mdagile",
+    "markdown",
+    "tasks",
+    "agile",
+    "backlog"
+  ],
   "engines": {
     "vscode": "^1.91.0"
   },
@@ -192,6 +209,7 @@
     "@types/vscode": "1.91.0",
     "@vscode/test-cli": "0.0.16",
     "@vscode/test-electron": "4.0.0",
+    "@vscode/vsce": "4.1.1",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "mocha": "12.0.3",

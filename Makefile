@@ -15,6 +15,8 @@
 #   make test-vscode    - typecheck, lint, format-check and build the VS Code extension
 #   make test-vscode-integration - run the VS Code extension's integration tests (real VS Code, headless) against a freshly built agilels
 #   make update-all    - update all pinned dev environment components (see "Dev environment update targets" below)
+#   make package-vscode - build the VS Code extension .vsix into dist/
+#   make package-all    - make package + make package-vscode
 #   make build-vscode   - production-bundle the VS Code extension (extensions/vscode/out)
 
 SHELL := bash
@@ -41,7 +43,7 @@ COMPOSE_RUN := docker compose run --rm -T $(COMPOSE_SERVICE) -c
 
 VERSION := $(shell sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 
-.PHONY: help toolchain build-release test test-mdagile test-autogit test-vscode test-vscode-integration build-vscode package clean-package detect-packaging-system install smoketest-install \
+.PHONY: help toolchain build-release test test-mdagile test-autogit test-vscode test-vscode-integration build-vscode package package-vscode package-all clean-package detect-packaging-system install smoketest-install \
         update-docker-image update-debs update-cargo-tools update-vscode-version update-containers \
         update-cargo-deps update-npm-deps update-all
 
@@ -100,6 +102,17 @@ package: build-release
 		scripts/package-rpm.sh $(VERSION) && \
 		scripts/package-autogit-deb.sh $(VERSION)"
 
+## Build dist/mdagile-vscode-<version>.vsix (version = mdagile release version; package.json is not edited).
+package-vscode:
+	mkdir -p dist
+	cp LICENSE extensions/vscode/LICENSE
+	$(VSCODE_RUN) "set -euo pipefail && npm ci && npm run build:production && \
+		npx vsce package $(VERSION) --no-update-package-json --no-dependencies \
+		--out ../../dist/mdagile-vscode-$(VERSION).vsix"
+
+## Build all packages: package (cli, lsp, gui, autogit) and package-vscode.
+package-all: package package-vscode
+
 ## Remove packaging output.
 clean-package:
 	rm -rf dist
@@ -108,8 +121,8 @@ clean-package:
 detect-packaging-system:
 	@scripts/detect-packaging-system.sh check
 
-## Install the built packages (mdagile-cli, mdagile-lsp, mdagile-gui, and — on Debian hosts — mdagile-autogit) onto the host.
-install: package detect-packaging-system
+## Install the built packages (mdagile-cli, mdagile-lsp, mdagile-gui, and — on Debian hosts — mdagile-autogit) onto the host, and the VS Code extension if `code` is on PATH.
+install: package package-vscode detect-packaging-system
 	@scripts/install.sh $(VERSION)
 
 ## Smoke-test both .deb and .rpm packages in disposable containers (real installs, no host changes; sanity-checks the binaries).
