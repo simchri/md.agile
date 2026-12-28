@@ -76,7 +76,7 @@ label = "Email"
 
 [Form.personal_info]
 fields = ["email"]
-validation = "scripts/validate_email.py"
+validation = "md.agile/scripts/validate_email.py"
 
 [Properties.onboarding]
 form = "personal_info"

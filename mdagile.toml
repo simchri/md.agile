@@ -53,3 +53,13 @@ members = ["alice"]
 brief = "Quality management"
 description = "Contributors responsible for reviewing and validating changes."
 members = ["smassa"]
+
+[Field.email]
+label = "Email"
+
+[Form.personal_info]
+fields = ["email"]
+validation = "md.agile/scripts/validate_email.py"
+
+[Properties.onboarding]
+form = "personal_info"

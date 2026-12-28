@@ -1096,7 +1096,10 @@ users don't have to think about it. Design plan: see
   - [x] wire script validation into `agile check`
   - [x] wire script validation into lsp (on save)
     note: the LSP has no `did_save` handler / save capability yet -- needs adding. Do not run scripts on keystrokes.
-  - [ ] block completion until fields valid
+  - [x] block completion until fields valid
+
+- [x] example task #onboarding
+  __Email:__ foo@something.com
 
 - [ ] review findings: form validation feature (review-recent-changes, commits fe34e71..3686efc)
   Findings of the review of the script validation feature (trust store, runner, E030/E031 check, LSP on save).
