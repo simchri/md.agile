@@ -221,6 +221,40 @@ sleep 30
 }
 
 #[test]
+fn a_timeout_also_kills_processes_the_script_started() {
+    let script_content = "\
+#!/bin/sh
+sleep 30 &
+echo $! > child.pid
+wait
+";
+    let (dir, store) = project_with_script(script_content);
+    let limits = Limits {
+        timeout: Duration::from_millis(500),
+        ..Limits::default()
+    };
+
+    let result = run_script(dir.path(), "validate.sh", &input(), &store, &limits);
+
+    assert!(matches!(result, Err(RunError::Timeout)));
+    let child_pid = fs::read_to_string(dir.path().join("child.pid")).unwrap();
+    let stat_path = format!("/proc/{}/stat", child_pid.trim());
+    // Gone, or an unreaped zombie (state Z): either way it no longer runs.
+    let stopped = || match fs::read_to_string(&stat_path) {
+        Err(_) => true,
+        Ok(stat) => stat
+            .rsplit(") ")
+            .next()
+            .is_some_and(|rest| rest.starts_with('Z')),
+    };
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while !stopped() && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert!(stopped(), "the script's child process is still running");
+}
+
+#[test]
 fn runaway_output_is_cut_off_and_reported() {
     let script_content = "\
 #!/bin/sh

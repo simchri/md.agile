@@ -1116,7 +1116,7 @@ users don't have to think about it. Design plan: see
       One process per task, run one after another, each with up to 10 s timeout.
       A file with 30 tasks and a slow script can delay the diagnostics by minutes.
       Design decision needed: total time budget, parallel runs, or publishing partial results.
-    - [ ] runner: on timeout also kill the script's child processes (own process group), not just the direct child
+    - [x] runner: on timeout also kill the script's child processes (own process group), not just the direct child
       form_script/mod.rs: a timeout kills only the direct child, so a script that starts its own subprocess leaves that process running.
       Fix: run the script in its own process group and kill the group.
     - [x] runner: close the gap between hashing and executing the script (execute exactly the bytes that were hashed)

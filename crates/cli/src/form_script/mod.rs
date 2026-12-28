@@ -12,6 +12,7 @@ use crate::trust::{FingerprintError, ScriptPathError, TrustStore, fingerprint};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::io::{Read, Write};
+use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -165,6 +166,7 @@ fn spawn_retrying_busy(executable: &Path, root: &Path) -> Result<Child, RunError
             .env_clear()
             .env("PATH", "/usr/local/bin:/usr/bin:/bin")
             .current_dir(root)
+            .process_group(0)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -226,6 +228,17 @@ impl PreparedScript {
 }
 
 /// One-off convenience: prepare and run in a single step.
+/// Kills the script and everything it started: it runs in its own process
+/// group, whose id is the child's pid.
+fn kill_process_group(child: &mut Child) {
+    // SAFETY: plain syscall with integer arguments.
+    unsafe {
+        libc::kill(-(child.id() as i32), libc::SIGKILL);
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
 pub fn run_script(
     root: &Path,
     script: &str,
@@ -263,8 +276,7 @@ fn run_executable(
         if let Ok(result) = stdout_rx.try_recv() {
             let bytes = result.map_err(RunError::Io)?;
             if bytes.len() > limits.max_output_bytes {
-                let _ = child.kill();
-                let _ = child.wait();
+                kill_process_group(&mut child);
                 return Err(RunError::OutputTooLarge);
             }
             stdout = Some(bytes);
@@ -273,8 +285,7 @@ fn run_executable(
             break status;
         }
         if Instant::now() >= deadline {
-            let _ = child.kill();
-            let _ = child.wait();
+            kill_process_group(&mut child);
             return Err(RunError::Timeout);
         }
         std::thread::sleep(Duration::from_millis(5));
