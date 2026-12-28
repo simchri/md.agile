@@ -1,13 +1,9 @@
 import * as vscode from "vscode";
-import {
-  LanguageClient,
-  type LanguageClientOptions,
-  type ServerOptions,
-} from "vscode-languageclient/node";
-
-let client: LanguageClient | undefined;
+import { ClientManager } from "./clients";
 
 const TASK_FILE = /\.agile\.md$/;
+
+let manager: ClientManager | undefined;
 
 // A file has only one language id and `.agile.md` files must stay `markdown`
 // (so all Markdown tooling keeps working). This context key lets keybindings
@@ -25,31 +21,40 @@ function updateTaskFileContext(editor: vscode.TextEditor | undefined): void {
 export async function activate(
   context: vscode.ExtensionContext,
 ): Promise<void> {
-  updateTaskFileContext(vscode.window.activeTextEditor);
-  context.subscriptions.push(
-    vscode.window.onDidChangeActiveTextEditor(updateTaskFileContext),
-  );
+  const output = vscode.window.createOutputChannel("mdagile", { log: true });
+  const clients = new ClientManager(output);
+  manager = clients;
 
-  const serverOptions: ServerOptions = { command: "agilels", args: [] };
-  const clientOptions: LanguageClientOptions = {
-    // The server also validates the config files it tracks (CONFIG_FILE_NAMES
-    // in crates/cli/src/config/mod.rs), which are not Markdown.
-    documentSelector: [
-      { scheme: "file", pattern: "**/*.agile.md" },
-      { scheme: "file", pattern: "**/mdagile.toml" },
-      { scheme: "file", pattern: "**/.mdagile.toml" },
-    ],
+  const restart = async (): Promise<void> => {
+    await clients.restart();
   };
 
-  client = new LanguageClient(
-    "mdagile",
-    "mdagile",
-    serverOptions,
-    clientOptions,
+  updateTaskFileContext(vscode.window.activeTextEditor);
+  context.subscriptions.push(
+    output,
+    vscode.window.onDidChangeActiveTextEditor(updateTaskFileContext),
+    vscode.workspace.onDidChangeWorkspaceFolders(() => void clients.sync()),
+    vscode.workspace.onDidChangeConfiguration(async (event) => {
+      if (!event.affectsConfiguration("mdagile.serverPath")) {
+        return;
+      }
+      const choice = await vscode.window.showInformationMessage(
+        "mdagile.serverPath changed. Restart the language server to use it?",
+        "Restart",
+      );
+      if (choice === "Restart") {
+        await restart();
+      }
+    }),
+    vscode.commands.registerCommand("mdagile.restartServer", restart),
+    vscode.commands.registerCommand("mdagile.showServerLog", () =>
+      output.show(true),
+    ),
   );
-  await client.start();
+
+  await clients.sync();
 }
 
 export async function deactivate(): Promise<void> {
-  await client?.stop();
+  await manager?.shutdown();
 }

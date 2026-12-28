@@ -75,3 +75,18 @@ keys for mdagile files only:
   "when": "mdagile.isTaskFile"
 }
 ```
+
+## Extension settings and commands
+
+| Name | Description |
+|---|---|
+| `mdagile.serverPath` | Path of the `agilels` executable. Empty (default): `agilels` is looked up on `PATH`. Use an absolute path for custom installs, or if VS Code is started from a desktop launcher that doesn't see your shell's `PATH`. Ignored from workspace settings until the workspace is trusted. Changing it offers a server restart. |
+| `mdagile.trace.server` | `off` (default), `messages` or `verbose`: trace the LSP communication into the `mdagile` output channel. |
+| `mdagile: Restart Language Server` | Restart all language servers, e.g. after upgrading mdagile. |
+| `mdagile: Show Server Log` | Open the `mdagile` output channel. The server additionally logs to `agilels.log` in the system temp directory. |
+
+One `agilels` process is started per workspace folder (multi-root workspaces),
+each with its own project root. If `agilels` cannot be started, an error
+message explains why and points to `mdagile.serverPath` and the installation
+guide. If the installed `agilels` is too old for the extension (it lacks the
+`mdagile.jump.*` commands), a warning asks you to update.

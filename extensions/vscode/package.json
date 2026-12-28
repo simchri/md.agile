@@ -6,7 +6,7 @@
   "license": "MIT",
   "private": true,
   "engines": {
-    "vscode": "^1.85.0"
+    "vscode": "^1.91.0"
   },
   "main": "./out/extension.js",
   "capabilities": {
@@ -21,6 +21,42 @@
       "supported": false,
       "description": "The mdagile language server needs a real file system for configuration discovery and validation scripts."
     }
+  },
+  "contributes": {
+    "configuration": {
+      "title": "mdagile",
+      "properties": {
+        "mdagile.serverPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Path of the `agilels` language server executable. Leave empty to look up `agilels` on the `PATH`. Use an absolute path for custom installs, or if VS Code was started from a launcher that does not see your shell's `PATH`. Changes take effect after restarting the language server."
+        },
+        "mdagile.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "scope": "window",
+          "markdownDescription": "Traces the communication between VS Code and the mdagile language server (output channel `mdagile`)."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "mdagile.restartServer",
+        "title": "Restart Language Server",
+        "category": "mdagile"
+      },
+      {
+        "command": "mdagile.showServerLog",
+        "title": "Show Server Log",
+        "category": "mdagile"
+      }
+    ]
   },
   "activationEvents": [
     "onLanguage:markdown",
@@ -38,7 +74,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.8",
-    "@types/vscode": "1.85",
+    "@types/vscode": "1.91.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "prettier": "^3.10.3",

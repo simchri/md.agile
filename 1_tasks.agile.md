@@ -1198,7 +1198,7 @@ VS Code commands/keybindings — only an extension's own
   - [x] `capabilities.virtualWorkspaces: false` (the server needs a real file system for config discovery and scripts)
   - [x] document that VS Code workspace trust and `agile trust` are independent; the extension never trusts scripts on the user's behalf (E031 "not trusted" already points to `agile trust`)
 
-- [ ] language registration
+- [x] language registration
   - [-] `contributes.languages`: register a `mdagile` language id with the `*.agile.md` filename pattern, so users don't need `files.associations` in their own `settings.json`
     Cancelled: a file has only one language id, and registering `mdagile` would take `.agile.md` files away from `markdown` (preview, Markdown extensions). `.agile.md` stays `markdown`; no `files.associations` is needed either way.
   - [x] decide: base grammar on plain `markdown` (TextMate grammar injection) vs. a dedicated grammar, so normal Markdown editing features (preview, etc.) still work on `.agile.md` files
@@ -1210,15 +1210,17 @@ VS Code commands/keybindings — only an extension's own
   - [-] `configurationDefaults` for `[mdagile]` (e.g. `editor.semanticHighlighting.enabled`, `editor.quickSuggestions` so marker completion works inside markdown, where quick suggestions are off by default)
     Cancelled: there is no `mdagile` language id (files stay `markdown`), and `[markdown]` defaults would change settings for all Markdown files. Not needed anyway: the server advertises `#` and `@` as completion trigger characters, which work independent of `editor.quickSuggestions`; semantic highlighting is on by default in most themes.
 
-- [ ] server discovery & settings
-  - [ ] `mdagile.serverPath` setting (default: look up `agilels` on `PATH`; explicit override for custom installs)
-  - [ ] `mdagile.trace.server` setting for LSP protocol tracing (standard `vscode-languageclient` convention)
-  - [ ] friendly error message / output-channel log if `agilels` can't be found or fails to start (point at `doc/installation/install.md`); mention that VS Code launched from a desktop launcher often has a different `PATH` than the shell, and name `mdagile.serverPath`
-  - [ ] react to `mdagile.serverPath` changes (`onDidChangeConfiguration`, offer a restart)
-  - [ ] `mdagile: Restart Language Server` command (needed after a package upgrade or changing `serverPath`)
-  - [ ] `mdagile: Show Server Log` command (open the output channel; the server also logs to a file, see `lsp/logger.rs`)
-  - [ ] multi-root workspaces: one client per workspace folder, or one client with multiple roots — decide (the server currently keeps a single `root`)
-  - [ ] version handshake: warn if the installed `agilels` is older/newer than the extension supports (e.g. missing `mdagile.jump.*` commands)
+- [x] server discovery & settings
+  - [x] `mdagile.serverPath` setting (default: look up `agilels` on `PATH`; explicit override for custom installs)
+  - [x] `mdagile.trace.server` setting for LSP protocol tracing (standard `vscode-languageclient` convention)
+  - [x] friendly error message / output-channel log if `agilels` can't be found or fails to start (point at `doc/installation/install.md`); mention that VS Code launched from a desktop launcher often has a different `PATH` than the shell, and name `mdagile.serverPath`
+  - [x] react to `mdagile.serverPath` changes (`onDidChangeConfiguration`, offer a restart)
+  - [x] `mdagile: Restart Language Server` command (needed after a package upgrade or changing `serverPath`)
+  - [x] `mdagile: Show Server Log` command (open the output channel; the server also logs to a file, see `lsp/logger.rs`)
+  - [x] multi-root workspaces: one client per workspace folder, or one client with multiple roots — decide (the server currently keeps a single `root`)
+    Decided: one client (one `agilels`) per workspace folder; a single opened file without folder gets one client without root.
+  - [x] version handshake: warn if the installed `agilels` is older/newer than the extension supports (e.g. missing `mdagile.jump.*` commands)
+    Decided: capability check (all six `mdagile.jump.*` commands must be advertised) instead of a version table; the server version is logged to the output channel.
 
 - [ ] custom commands (the actual reason for a real extension)
   - [ ] `contributes.commands` entries for the six `mdagile.jump.*` actions (see `doc/usage/lsp_task_navigation.md`)
