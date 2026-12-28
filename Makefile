@@ -9,9 +9,11 @@
 #   make build-release  - release-build the cli+lsp (cargo) and the gui (dx bundle)
 #   make package        - assemble mdagile-cli, mdagile-lsp, mdagile-gui, mdagile-autogit .deb/.rpm packages into dist/
 #   make smoketest-install - install the built packages into disposable containers and sanity-check them
-#   make test           - run test-mdagile and test-autogit
+#   make test           - run test-mdagile, test-autogit and test-vscode
 #   make test-mdagile   - run the full cargo test suite
 #   make test-autogit   - run the autogit bats suite
+#   make test-vscode    - typecheck, lint, format-check and build the VS Code extension
+#   make build-vscode   - production-bundle the VS Code extension (extensions/vscode/out)
 
 SHELL := bash
 
@@ -37,7 +39,7 @@ COMPOSE_RUN := docker compose run --rm -T $(COMPOSE_SERVICE) -c
 
 VERSION := $(shell sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 
-.PHONY: help toolchain build-release test test-mdagile test-autogit package clean-package detect-packaging-system install smoketest-install
+.PHONY: help toolchain build-release test test-mdagile test-autogit test-vscode build-vscode package clean-package detect-packaging-system install smoketest-install
 
 .DEFAULT_GOAL := help
 
@@ -56,8 +58,12 @@ build-release: toolchain
 		cargo build --release -p mdagile && \
 		cd crates/gui && dx bundle --release --platform web"
 
-## Run the full cargo test suite and the autogit bats suite.
-test: test-mdagile test-autogit
+# The VS Code extension has its own Node container (service "vscode-container"
+# in docker-compose.yml), separate from the Rust dev image above.
+VSCODE_RUN := docker compose run --rm -T vscode-container -c
+
+## Run the full cargo test suite, the autogit bats suite and the VS Code extension checks.
+test: test-mdagile test-autogit test-vscode
 
 ## Run the full cargo test suite (unit, integration, doc tests).
 test-mdagile: toolchain
@@ -66,6 +72,14 @@ test-mdagile: toolchain
 ## Run the autogit bats suite.
 test-autogit: toolchain
 	$(COMPOSE_RUN) "bats autogit/tests"
+
+## Typecheck, lint, format-check and build the VS Code extension (extensions/vscode).
+test-vscode:
+	$(VSCODE_RUN) "set -euo pipefail && npm ci && npm run check && npm run build"
+
+## Production-bundle the VS Code extension into extensions/vscode/out.
+build-vscode:
+	$(VSCODE_RUN) "set -euo pipefail && npm ci && npm run build:production"
 
 ## Assemble mdagile-cli, mdagile-lsp, mdagile-gui .deb/.rpm and mdagile-autogit .deb packages into dist/.
 package: build-release

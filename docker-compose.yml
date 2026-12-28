@@ -213,6 +213,35 @@ services:
          source: cargo-registry-cache
          target: /usr/local/cargo/registry
 
+  # Node toolchain for the VS Code extension (extensions/vscode), used by the
+  # Makefile (test-vscode/build-vscode). A stock Node image, referenced by
+  # digest (static, same version every time), instead of extending the Rust
+  # dev image. Non-interactive, no host dotfiles; only the source tree is
+  # mounted. HOME and the npm cache are on tmpfs, because the host UID has no
+  # account/home directory in this image.
+  vscode-container:
+    image: node@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e # node:22-bookworm-slim
+    entrypoint: ["/bin/bash"]
+    user: "${UID:?error}:${UID:?error}"
+    working_dir: ${PWD:?error}/extensions/vscode
+    environment:
+      - HOME=/tmp/home
+      - npm_config_cache=/tmp/npm-cache
+      - npm_config_update_notifier=false
+    tmpfs:
+      - /tmp:exec,mode=1777
+    deploy:
+      resources:
+        limits:
+          memory: 4gb
+    volumes:
+       - type: bind
+         source: .
+         target: ${PWD:?error}
+         read_only: false
+         bind:
+           create_host_path: false
+
 volumes:
   cargo-registry-cache:
 
