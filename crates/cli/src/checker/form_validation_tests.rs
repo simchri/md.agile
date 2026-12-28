@@ -723,3 +723,105 @@ echo '{\"valid\": true}'
         "{issues:?}"
     );
 }
+
+#[test]
+fn an_untrusted_script_gives_one_issue_per_file_not_one_per_task() {
+    let dir = tempdir().unwrap();
+    fs::write(dir.path().join("validate.sh"), "#!/bin/sh").unwrap();
+    let store = TrustStore::default();
+    let file_content = "\
+- [ ] #onboarding first
+- [ ] #onboarding second
+- [ ] #onboarding third
+";
+
+    let issues = check_form_scripts(
+        &items(file_content),
+        dir.path(),
+        &config(),
+        &store,
+        &Limits::default(),
+    );
+
+    assert_eq!(issues.len(), 1, "{issues:?}");
+    assert_eq!(issues[0].location.line, 1);
+    assert!(issues[0].message.contains("not trusted"), "{issues:?}");
+    assert!(
+        issues[0].message.contains("(affects 3 tasks)"),
+        "{issues:?}"
+    );
+}
+
+#[test]
+fn an_untrusted_script_is_reported_separately_for_each_file() {
+    let dir = tempdir().unwrap();
+    fs::write(dir.path().join("validate.sh"), "#!/bin/sh").unwrap();
+    let store = TrustStore::default();
+    let mut file_content = "\
+- [ ] #onboarding first
+";
+    let mut all_items = parser::parse(file_content, "a.agile.md".into());
+    file_content = "\
+- [ ] #onboarding second
+";
+    all_items.extend(parser::parse(file_content, "b.agile.md".into()));
+
+    let issues = check_form_scripts(
+        &all_items,
+        dir.path(),
+        &config(),
+        &store,
+        &Limits::default(),
+    );
+
+    assert_eq!(issues.len(), 2, "{issues:?}");
+    assert_ne!(issues[0].location.path, issues[1].location.path);
+}
+
+#[test]
+fn a_script_that_fails_on_its_input_is_still_reported_per_task() {
+    let script_content = "\
+#!/bin/sh
+exit 1
+";
+    let (dir, store) = project(script_content);
+    let file_content = "\
+- [ ] #onboarding first
+- [ ] #onboarding second
+";
+
+    let issues = check_form_scripts(
+        &items(file_content),
+        dir.path(),
+        &config(),
+        &store,
+        &Limits::default(),
+    );
+
+    assert_eq!(issues.len(), 2, "{issues:?}");
+}
+
+#[test]
+fn an_unavailable_trust_store_is_reported_with_its_cause() {
+    let dir = tempdir().unwrap();
+    fs::write(dir.path().join("validate.sh"), "#!/bin/sh").unwrap();
+    let store = TrustStore::unavailable("trust store is malformed: expected value at line 1");
+    let file_content = "\
+- [ ] #onboarding first
+";
+
+    let issues = check_form_scripts(
+        &items(file_content),
+        dir.path(),
+        &config(),
+        &store,
+        &Limits::default(),
+    );
+
+    assert_eq!(issues.len(), 1, "{issues:?}");
+    assert!(
+        issues[0].message.contains("trust store is malformed"),
+        "{issues:?}"
+    );
+    assert!(!issues[0].message.contains("not trusted"), "{issues:?}");
+}

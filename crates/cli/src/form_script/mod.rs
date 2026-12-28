@@ -78,6 +78,8 @@ impl Default for Limits {
 pub enum RunError {
     Path(ScriptPathError),
     Untrusted,
+    /// The user's trust store could not be read, so no script can be approved.
+    TrustStoreUnavailable(String),
     Io(std::io::Error),
     /// The approved script could not be created or executed in the temporary directory.
     TempDir {
@@ -98,6 +100,12 @@ impl std::fmt::Display for RunError {
         match self {
             RunError::Path(e) => write!(f, "invalid script path: {e}"),
             RunError::Untrusted => f.write_str("script is not trusted"),
+            RunError::TrustStoreUnavailable(reason) => {
+                write!(
+                    f,
+                    "no script can be trusted because the trust store is unavailable: {reason}"
+                )
+            }
             RunError::Io(e) => write!(f, "could not run script: {e}"),
             RunError::TempDir { dir, source } => write!(
                 f,
@@ -257,6 +265,9 @@ impl PreparedScript {
             FingerprintError::Path(e) => RunError::Path(e),
             FingerprintError::Read(e) => RunError::Io(e),
         })?;
+        if let Some(reason) = store.unavailable_reason() {
+            return Err(RunError::TrustStoreUnavailable(reason.to_string()));
+        }
         if !store.is_trusted(script, &fp.sha256) {
             return Err(RunError::Untrusted);
         }

@@ -435,3 +435,15 @@ echo '{\"valid\": true}'
 
     assert!(output.valid);
 }
+
+#[test]
+fn an_unavailable_trust_store_is_not_reported_as_an_untrusted_script() {
+    let (dir, _) = project_with_script("#!/bin/sh");
+    let store = TrustStore::unavailable("trust store is malformed");
+
+    let error = PreparedScript::prepare(dir.path(), "validate.sh", &store)
+        .err()
+        .unwrap();
+
+    assert!(matches!(error, RunError::TrustStoreUnavailable(_)));
+}

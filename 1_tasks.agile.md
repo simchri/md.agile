@@ -1158,12 +1158,12 @@ users don't have to think about it. Design plan: see
       done: subtask nodes and unknown field key. The stale-result race test is dropped together with the cancelled race bug above.
       Also: acceptance tests e030.rs and the trust acceptance test repeat a lot of project setup (allowed by the project's independence rule, no action needed).
   - [ ] design decisions to settle
-    - [ ] report one E031 per script per file instead of one per task
+    - [x] report one E031 per script per file instead of one per task
       An untrusted or failing script currently gives one E031 per task, so a file with 50 tasks shows 50 identical errors.
       Proposed: one E031 per script per file.
-    - [ ] docs: the script gets a minimal `PATH` (`/usr/local/bin:/usr/bin:/bin`); mention this for interpreters installed elsewhere (e.g. Homebrew)
+    - [x] docs: the script gets a minimal `PATH` (`/usr/local/bin:/usr/bin:/bin`); mention this for interpreters installed elsewhere (e.g. Homebrew)
       On macOS with Homebrew, `/usr/bin/env python3` may not be found, which shows up as E031.
-    - [ ] update `README.vision.md` to the decided trust key (project-relative path + content hash)
+    - [x] update `README.vision.md` to the decided trust key (project-relative path + content hash)
       README.vision.md still says the trust key includes the project path. Do not edit it without explicit request.
 
 #MILESTONE: Branch Properties V1

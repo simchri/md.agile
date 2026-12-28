@@ -232,3 +232,32 @@ fn saving_leaves_no_temporary_files_behind() {
         .collect();
     assert_eq!(names, ["trust.json"]);
 }
+
+#[test]
+fn a_malformed_store_file_makes_the_store_unavailable_with_the_cause() {
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("trust.json");
+    fs::write(&path, "not json").unwrap();
+
+    let store = load_store_or_unavailable(Some(&path));
+
+    let reason = store.unavailable_reason().unwrap();
+    assert!(reason.contains("malformed"), "{reason}");
+}
+
+#[test]
+fn a_missing_store_location_makes_the_store_unavailable_with_the_cause() {
+    let store = load_store_or_unavailable(None);
+
+    let reason = store.unavailable_reason().unwrap();
+    assert!(reason.contains("HOME"), "{reason}");
+}
+
+#[test]
+fn a_missing_store_file_is_an_available_empty_store() {
+    let dir = tempdir().unwrap();
+
+    let store = load_store_or_unavailable(Some(&dir.path().join("trust.json")));
+
+    assert!(store.unavailable_reason().is_none());
+}

@@ -40,6 +40,7 @@ pub fn check_form_scripts(
     let mut issues = Vec::new();
     let deadline = limits.total_budget.map(|budget| Instant::now() + budget);
     let mut skipped = SkippedTasks::default();
+    let mut unrunnable: Vec<UnrunnableScript> = Vec::new();
     let mut prepared: HashMap<&str, Result<PreparedScript, RunError>> = HashMap::new();
     for_each_node(items, |node| {
         for active in config.active_forms(node.markers()) {
@@ -59,13 +60,16 @@ pub fn check_form_scripts(
             let prepared = prepared
                 .entry(script.as_str())
                 .or_insert_with(|| PreparedScript::prepare(root, script, store));
-            let mut run_error = None;
-            let result = match prepared {
-                Ok(script_copy) => script_copy
-                    .run(root, &input, limits)
-                    .map_err(|e| &*run_error.insert(e)),
-                Err(error) => Err(&*error),
+            let script_copy = match prepared {
+                Ok(script_copy) => script_copy,
+                Err(_) => {
+                    // The same for every task of this file: reported once below.
+                    UnrunnableScript::record(&mut unrunnable, node, form_name, script);
+                    continue;
+                }
             };
+            let run_result = script_copy.run(root, &input, limits);
+            let result = run_result.as_ref().map(Clone::clone);
             issues.extend(verdict_issues(
                 node,
                 form_name,
@@ -75,8 +79,56 @@ pub fn check_form_scripts(
             ));
         }
     });
+    for group in unrunnable {
+        let Some(Err(error)) = prepared.get(group.script) else {
+            continue;
+        };
+        issues.push(script_failed(
+            &group.location,
+            &group.form,
+            group.script,
+            error,
+            group.tasks,
+        ));
+    }
     issues.extend(skipped.into_issue());
     issues
+}
+
+/// A script that could not be prepared (untrusted, missing, unreadable, ...)
+/// fails identically for every task of a file, so it is reported once per
+/// script and file, anchored at the first affected task.
+struct UnrunnableScript<'a> {
+    script: &'a str,
+    form: String,
+    location: Location,
+    last_counted: Location,
+    tasks: usize,
+}
+
+impl<'a> UnrunnableScript<'a> {
+    fn record(groups: &mut Vec<Self>, node: NodeRef, form: &str, script: &'a str) {
+        let location = node.location();
+        let group = groups
+            .iter_mut()
+            .find(|g| g.script == script && g.location.path == location.path);
+        match group {
+            Some(group) => {
+                // Nodes are visited in order, so a task with several forms is counted once.
+                if group.last_counted != *location {
+                    group.tasks += 1;
+                    group.last_counted = location.clone();
+                }
+            }
+            None => groups.push(UnrunnableScript {
+                script,
+                form: form.to_string(),
+                location: location.clone(),
+                last_counted: location.clone(),
+                tasks: 1,
+            }),
+        }
+    }
 }
 
 /// Tasks whose scripts were not started because the pass ran out of time.
@@ -176,7 +228,7 @@ fn verdict_issues(
                 .map(|error| validation_failed(node, form_name, form_fields, error))
                 .collect()
         }
-        Err(error) => vec![script_failed(node, form_name, script, error)],
+        Err(error) => vec![script_failed(node.location(), form_name, script, error, 1)],
     }
 }
 
@@ -223,19 +275,34 @@ fn validation_failed(
     }
 }
 
-fn script_failed(node: NodeRef, form: &str, script: &str, error: &RunError) -> Issue {
+fn script_failed(
+    location: &Location,
+    form: &str,
+    script: &str,
+    error: &RunError,
+    affected_tasks: usize,
+) -> Issue {
     let help = match error {
         RunError::Untrusted => Some(format!(
             "Review `{script}`, then approve it with `agile trust`. \
              On a CI runner use `agile trust --yes` before `agile check`."
         )),
+        RunError::TrustStoreUnavailable(_) => Some(
+            "Fix the trust store problem above, then run `agile trust` to approve the script."
+                .to_string(),
+        ),
         _ => None,
     };
+    let affected = if affected_tasks > 1 {
+        format!(" (affects {affected_tasks} tasks)")
+    } else {
+        String::new()
+    };
     Issue {
-        location: node.location().clone(),
+        location: location.clone(),
         code: ErrorCode::FormScriptFailed,
         message: format!(
-            "Validation script \"{script}\" of form \"{form}\" could not run: {error}"
+            "Validation script \"{script}\" of form \"{form}\" could not run: {error}{affected}"
         ),
         column: 1,
         help,

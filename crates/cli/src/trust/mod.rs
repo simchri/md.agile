@@ -21,6 +21,10 @@ struct TrustEntry {
 #[derive(Debug, Default, Serialize, Deserialize)]
 pub struct TrustStore {
     trusted: BTreeSet<TrustEntry>,
+    /// Set when the user's store could not be read: nothing is trusted, and
+    /// the reason is reported instead of a misleading "script not trusted".
+    #[serde(skip)]
+    unavailable: Option<String>,
 }
 
 #[derive(Debug)]
@@ -39,6 +43,18 @@ impl std::fmt::Display for TrustError {
 }
 
 impl TrustStore {
+    /// An empty store standing in for one that could not be loaded.
+    pub fn unavailable(reason: impl Into<String>) -> Self {
+        TrustStore {
+            unavailable: Some(reason.into()),
+            ..Self::default()
+        }
+    }
+
+    pub fn unavailable_reason(&self) -> Option<&str> {
+        self.unavailable.as_deref()
+    }
+
     /// A missing file is an empty store; an unreadable or malformed one is an error.
     pub fn load(path: &Path) -> Result<Self, TrustError> {
         match std::fs::read_to_string(path) {
@@ -188,17 +204,25 @@ pub fn user_store_path() -> Option<PathBuf> {
     default_store_path(|name| std::env::var_os(name))
 }
 
-/// The current user's trust store. A missing or unreadable store means
-/// nothing is trusted.
+/// The current user's trust store. If it cannot be located or read, nothing
+/// is trusted and the store carries the reason (see
+/// [`TrustStore::unavailable_reason`]).
 pub fn load_user_store_or_empty() -> TrustStore {
-    user_store_path()
-        .map(|path| TrustStore::load(&path))
-        .transpose()
-        .unwrap_or_else(|e| {
-            log::warn!("{e} — treating every form validation script as untrusted");
-            None
-        })
-        .unwrap_or_default()
+    load_store_or_unavailable(user_store_path().as_deref())
+}
+
+fn load_store_or_unavailable(path: Option<&Path>) -> TrustStore {
+    let Some(path) = path else {
+        let reason =
+            "cannot determine the trust store location: neither XDG_CONFIG_HOME nor HOME is set";
+        log::warn!("{reason} — treating every form validation script as untrusted");
+        return TrustStore::unavailable(reason);
+    };
+    TrustStore::load(path).unwrap_or_else(|e| {
+        let reason = format!("{e} ({})", path.display());
+        log::warn!("{reason} — treating every form validation script as untrusted");
+        TrustStore::unavailable(reason)
+    })
 }
 
 #[cfg(test)]

@@ -27,7 +27,14 @@ verifies again.
 ## Checks
 
 `agile check` runs the script once per task carrying the form and reports
-E030 (form invalid) or E031 (script could not run, e.g. untrusted). In CI run
+E030 (form invalid) or E031 (script could not run, e.g. untrusted). A problem
+that is the same for every task of a file (untrusted, missing or unreadable
+script, unusable trust store or temporary directory) is reported once per
+script and file, at the first affected task, with "(affects N tasks)". Failures
+that depend on a task's input (non-zero exit, timeout, invalid output) are
+reported per task. If the trust store itself cannot be read (e.g. malformed
+`trust.json`, or neither `XDG_CONFIG_HOME` nor `HOME` set), the E031 names that
+cause instead of saying the script is untrusted. In CI run
 `agile trust --yes` first. The language server runs scripts only on save; results disappear on the next
 edit. See [checks.md](checks.md).
 
@@ -51,7 +58,12 @@ only that form's own fields; pending or unselected branch forms do not run.
   the JSON it receives on stdin (see [Input](#input-stdin)). Do not depend on
   the working directory, the environment, the project's files, or the
   network.
-- Environment cleared except a minimal `PATH`; the working directory is currently the project root, but scripts must not rely on it.
+- Environment cleared except a minimal `PATH` of `/usr/local/bin:/usr/bin:/bin`;
+  the working directory is currently the project root, but scripts must not
+  rely on it. Interpreters installed elsewhere (e.g. Homebrew on macOS, or a
+  version manager) are not found through `PATH`, so `#!/usr/bin/env python3`
+  may fail and show up as E031. Use an absolute interpreter path in the shebang
+  (e.g. `#!/opt/homebrew/bin/python3`) or a system interpreter.
 - Subject to a timeout (default 10 s) and a stdout size cap (default 1 MiB);
   a hung or runaway script is killed and reported as a failure to run.
   Processes the script started are killed with it, also after a normal exit.
