@@ -1192,11 +1192,11 @@ VS Code commands/keybindings — only an extension's own
   - [x] lint/format/typecheck (`tsc --noEmit`, eslint) as part of the build
   - [x] bundle with `esbuild` so `vscode-languageclient` is included and the `.vsix` stays small; add `.vscodeignore`
 
-- [ ] workspace trust
+- [x] workspace trust
   Running form validation scripts is already gated by mdagile's own trust store (`agile trust`, see `doc/usage/form_validation_scripts.md`), so the server never runs an untrusted script. VS Code's workspace trust is a separate layer; it matters for what the extension itself executes.
-  - [ ] `capabilities.untrustedWorkspaces` in `package.json`: `"limited"`, with `mdagile.serverPath` listed under `restrictedConfigurations`, so a repo's `.vscode/settings.json` can't make the extension run a binary from inside the repo (only relevant once `mdagile.serverPath` exists, see "server discovery & settings")
-  - [ ] `capabilities.virtualWorkspaces: false` (the server needs a real file system for config discovery and scripts)
-  - [ ] document that VS Code workspace trust and `agile trust` are independent; the extension never trusts scripts on the user's behalf (E031 "not trusted" already points to `agile trust`)
+  - [x] `capabilities.untrustedWorkspaces` in `package.json`: `"limited"`, with `mdagile.serverPath` listed under `restrictedConfigurations`, so a repo's `.vscode/settings.json` can't make the extension run a binary from inside the repo (only relevant once `mdagile.serverPath` exists, see "server discovery & settings")
+  - [x] `capabilities.virtualWorkspaces: false` (the server needs a real file system for config discovery and scripts)
+  - [x] document that VS Code workspace trust and `agile trust` are independent; the extension never trusts scripts on the user's behalf (E031 "not trusted" already points to `agile trust`)
 
 - [ ] language registration
   - [ ] `contributes.languages`: register a `mdagile` language id with the `*.agile.md` filename pattern, so users don't need `files.associations` in their own `settings.json`

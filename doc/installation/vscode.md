@@ -41,3 +41,20 @@ for what each action does.
 (the exact command IDs depend on how your chosen client extension
 re-exposes them — check its docs for the naming convention it uses to proxy
 `workspace/executeCommand`).
+
+## Workspace trust
+
+The `mdagile` extension (once available) works in VS Code's *Restricted Mode*
+with one limitation: the `mdagile.serverPath` setting is ignored from
+workspace settings until the workspace is trusted, so a repository cannot make
+the extension start a program from inside the repository. User-level settings
+still apply.
+
+VS Code's workspace trust and mdagile's own trust are independent. Form
+validation scripts only ever run if you approved them with `agile trust`,
+regardless of whether the workspace is trusted in VS Code, and the extension
+never approves scripts on your behalf (see
+[form_validation_scripts.md](../usage/form_validation_scripts.md)).
+
+The extension does not support virtual workspaces (e.g. remote repositories
+opened without a local checkout); the language server needs a real file system.

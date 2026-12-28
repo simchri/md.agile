@@ -9,6 +9,19 @@
     "vscode": "^1.85.0"
   },
   "main": "./out/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In an untrusted workspace, the language server path cannot be taken from workspace settings.",
+      "restrictedConfigurations": [
+        "mdagile.serverPath"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "The mdagile language server needs a real file system for configuration discovery and validation scripts."
+    }
+  },
   "activationEvents": [
     "onLanguage:mdagile",
     "workspaceContains:**/*.agile.md"
