@@ -1180,7 +1180,7 @@ VS Code commands/keybindings — only an extension's own
 `doc/usage/lsp_task_navigation.md` for the behaviour being wired up.
 
 - [ ] scaffolding
-  - [ ] new `extensions/vscode` (or similar) directory/package, independent of the `crates/` Rust workspace
+  - [x] new `extensions/vscode` (or similar) directory/package, independent of the `crates/` Rust workspace
   - [ ] `package.json`: name, activationEvents (`onLanguage:mdagile`), `engines.vscode`
   - [ ] minimal `extension.ts` using `vscode-languageclient` to spawn `agilels` and start the client
   - [ ] build the extension inside the `devenv` container like everything else (Node toolchain in `docker/Dockerfile`), with a `make` target (e.g. `make test-vscode`)

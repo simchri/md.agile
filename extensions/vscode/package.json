@@ -1,0 +1,8 @@
+{
+  "name": "mdagile",
+  "displayName": "mdagile",
+  "description": "VS Code support for mdagile task files (*.agile.md)",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true
+}
