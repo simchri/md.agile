@@ -318,11 +318,75 @@ echo '{\"valid\": true}'
     let (dir, store) = project_with_script(script_content);
     let script_path = dir.path().join("validate.sh");
 
-    let prepared = PreparedScript::prepare_with_hook(dir.path(), "validate.sh", &store, || {
-        fs::write(&script_path, tampered_content).unwrap()
-    })
+    let prepared = PreparedScript::prepare_with_hook(
+        &std::env::temp_dir(),
+        dir.path(),
+        "validate.sh",
+        &store,
+        || fs::write(&script_path, tampered_content).unwrap(),
+    )
     .unwrap();
     let _ = prepared.run(dir.path(), &input(), &Limits::default());
 
     assert!(!dir.path().join("tampered_ran").exists());
+}
+
+#[test]
+fn a_finished_script_does_not_leave_background_processes_behind() {
+    let script_content = "\
+#!/bin/sh
+sleep 30 &
+echo $! > child.pid
+echo '{\"valid\": true}'
+";
+    let (dir, store) = project_with_script(script_content);
+
+    let started = Instant::now();
+    let result = run_script(
+        dir.path(),
+        "validate.sh",
+        &input(),
+        &store,
+        &Limits::default(),
+    );
+
+    assert!(result.unwrap().valid);
+    assert!(started.elapsed() < Duration::from_secs(5));
+    let child_pid = fs::read_to_string(dir.path().join("child.pid")).unwrap();
+    let stat_path = format!("/proc/{}/stat", child_pid.trim());
+    // Gone, or an unreaped zombie (state Z): either way it no longer runs.
+    let stopped = || match fs::read_to_string(&stat_path) {
+        Err(_) => true,
+        Ok(stat) => stat
+            .rsplit(") ")
+            .next()
+            .is_some_and(|rest| rest.starts_with('Z')),
+    };
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while !stopped() && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert!(
+        stopped(),
+        "the script's background process is still running"
+    );
+}
+
+#[test]
+fn an_unusable_temp_directory_is_reported_with_a_hint() {
+    let script_content = "\
+#!/bin/sh
+echo '{\"valid\": true}'
+";
+    let (dir, store) = project_with_script(script_content);
+    let missing_temp_dir = dir.path().join("no-such-dir");
+
+    let error = PreparedScript::prepare_in(&missing_temp_dir, dir.path(), "validate.sh", &store)
+        .err()
+        .unwrap();
+
+    let message = error.to_string();
+    assert!(message.contains("no-such-dir"), "{message}");
+    assert!(message.contains("TMPDIR"), "{message}");
+    assert!(message.contains("noexec"), "{message}");
 }

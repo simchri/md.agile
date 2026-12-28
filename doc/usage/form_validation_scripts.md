@@ -54,6 +54,10 @@ only that form's own fields; pending or unselected branch forms do not run.
 - Environment cleared except a minimal `PATH`; the working directory is currently the project root, but scripts must not rely on it.
 - Subject to a timeout (default 10 s) and a stdout size cap (default 1 MiB);
   a hung or runaway script is killed and reported as a failure to run.
+  Processes the script started are killed with it, also after a normal exit.
+- The temporary directory (`$TMPDIR`, else `/tmp`) must be writable and must
+  allow executing files. If it is mounted `noexec`, scripts fail with an E031
+  naming the directory; set `TMPDIR` to another location.
 - This is hardening, not an OS-level sandbox: the script can still access
   files and the network as the current user.
 

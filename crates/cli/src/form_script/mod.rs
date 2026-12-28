@@ -79,7 +79,15 @@ pub enum RunError {
     Path(ScriptPathError),
     Untrusted,
     Io(std::io::Error),
-    NonZeroExit { code: Option<i32>, stderr: String },
+    /// The approved script could not be created or executed in the temporary directory.
+    TempDir {
+        dir: PathBuf,
+        source: std::io::Error,
+    },
+    NonZeroExit {
+        code: Option<i32>,
+        stderr: String,
+    },
     Timeout,
     OutputTooLarge,
     InvalidOutput(String),
@@ -91,6 +99,12 @@ impl std::fmt::Display for RunError {
             RunError::Path(e) => write!(f, "invalid script path: {e}"),
             RunError::Untrusted => f.write_str("script is not trusted"),
             RunError::Io(e) => write!(f, "could not run script: {e}"),
+            RunError::TempDir { dir, source } => write!(
+                f,
+                "could not create or execute the script in the temporary directory {}: {source}. \
+                 The directory must be writable and not mounted noexec; set TMPDIR to another location",
+                dir.display()
+            ),
             RunError::NonZeroExit { code, stderr } => {
                 match code {
                     Some(code) => write!(f, "script exited with status {code}")?,
@@ -129,7 +143,7 @@ fn capture(mut stream: impl Read + Send + 'static, max: usize) -> mpsc::Receiver
 struct ExecutableCopy(PathBuf);
 
 impl ExecutableCopy {
-    fn create(content: &[u8]) -> std::io::Result<Self> {
+    fn create(dir: &Path, content: &[u8]) -> std::io::Result<Self> {
         use std::os::unix::fs::OpenOptionsExt;
         static COUNTER: AtomicU64 = AtomicU64::new(0);
         let name = format!(
@@ -137,7 +151,7 @@ impl ExecutableCopy {
             std::process::id(),
             COUNTER.fetch_add(1, Ordering::Relaxed)
         );
-        let path = std::env::temp_dir().join(name);
+        let path = dir.join(name);
         // `create_new` refuses to follow a pre-planted file or symlink.
         let mut file = std::fs::OpenOptions::new()
             .write(true)
@@ -180,6 +194,12 @@ fn spawn_retrying_busy(executable: &Path, root: &Path) -> Result<Child, RunError
                 attempts += 1;
                 std::thread::sleep(Duration::from_millis(10));
             }
+            Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
+                return Err(RunError::TempDir {
+                    dir: executable.parent().unwrap_or(executable).to_path_buf(),
+                    source: e,
+                });
+            }
             other => return other.map_err(RunError::Io),
         }
     }
@@ -194,13 +214,23 @@ pub struct PreparedScript(ExecutableCopy);
 
 impl PreparedScript {
     pub fn prepare(root: &Path, script: &str, store: &TrustStore) -> Result<Self, RunError> {
-        Self::prepare_with_hook(root, script, store, || {})
+        Self::prepare_in(&std::env::temp_dir(), root, script, store)
+    }
+
+    fn prepare_in(
+        temp_dir: &Path,
+        root: &Path,
+        script: &str,
+        store: &TrustStore,
+    ) -> Result<Self, RunError> {
+        Self::prepare_with_hook(temp_dir, root, script, store, || {})
     }
 
     /// `after_trust_check` runs between verifying the script's hash and
     /// freezing it -- the window in which the file could be tampered with.
     /// Tests use it to simulate that.
     fn prepare_with_hook(
+        temp_dir: &Path,
         root: &Path,
         script: &str,
         store: &TrustStore,
@@ -216,9 +246,12 @@ impl PreparedScript {
         after_trust_check();
 
         // Execute the bytes that were hashed, not whatever the path holds now.
-        ExecutableCopy::create(&fp.content)
+        ExecutableCopy::create(temp_dir, &fp.content)
             .map(PreparedScript)
-            .map_err(RunError::Io)
+            .map_err(|source| RunError::TempDir {
+                dir: temp_dir.to_path_buf(),
+                source,
+            })
     }
 
     pub fn run(
@@ -294,6 +327,10 @@ fn run_executable(
         }
         std::thread::sleep(Duration::from_millis(5));
     };
+
+    // The script is done; anything it left running must not outlive it (and
+    // may hold stdout open).
+    kill_process_group(&mut child);
 
     let remaining = deadline.saturating_duration_since(Instant::now());
     let stdout = match stdout {
