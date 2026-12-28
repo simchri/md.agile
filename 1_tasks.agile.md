@@ -1025,8 +1025,8 @@ users don't have to think about it. Design plan: see
 
 - [x] Apply one test, one outcome to the recently added branch-form and required-title matching tests: separate scenario loops, sequential cases and independent validation outcomes into named tests, and document the rule in CLAUDE.md.
 
-- [ ] Branch props and neighbor tasks doc
-  - [ ] README.md
+- [x] Branch props and neighbor tasks doc
+  - [x] README.md
 
 ## Forms / Form Fields?
 - [ ] Forms & Fields
