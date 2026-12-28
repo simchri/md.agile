@@ -186,6 +186,20 @@ pub fn run_script(
     store: &TrustStore,
     limits: &Limits,
 ) -> Result<ScriptOutput, RunError> {
+    run_script_with_hook(root, script, input, store, limits, || {})
+}
+
+/// `after_trust_check` runs between verifying the script's hash and starting
+/// it -- the window in which the file could be tampered with. Tests use it to
+/// simulate that.
+fn run_script_with_hook(
+    root: &Path,
+    script: &str,
+    input: &ScriptInput,
+    store: &TrustStore,
+    limits: &Limits,
+    after_trust_check: impl FnOnce(),
+) -> Result<ScriptOutput, RunError> {
     let fp = fingerprint(root, script).map_err(|e| match e {
         FingerprintError::Path(e) => RunError::Path(e),
         FingerprintError::Read(e) => RunError::Io(e),
@@ -193,6 +207,7 @@ pub fn run_script(
     if !store.is_trusted(script, &fp.sha256) {
         return Err(RunError::Untrusted);
     }
+    after_trust_check();
 
     // Execute the bytes that were hashed, not whatever the path holds now.
     let executable = ExecutableCopy::create(&fp.content).map_err(RunError::Io)?;

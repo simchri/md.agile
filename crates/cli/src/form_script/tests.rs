@@ -271,26 +271,27 @@ echo \"{\\\"valid\\\": false, \\\"errors\\\": [{\\\"message\\\": \\\"$(pwd)\\\"}
 }
 
 #[test]
-fn the_script_runs_from_a_private_copy_that_is_removed_afterwards() {
+fn a_script_tampered_with_after_the_trust_check_never_runs() {
     let script_content = "\
 #!/bin/sh
-printf '{\"valid\": false, \"errors\": [{\"message\": \"%s\"}]}' \"$0\"
+echo '{\"valid\": true}'
+";
+    let tampered_content = "\
+#!/bin/sh
+touch tampered_ran
+echo '{\"valid\": true}'
 ";
     let (dir, store) = project_with_script(script_content);
+    let script_path = dir.path().join("validate.sh");
 
-    let output = run_script(
+    let _ = run_script_with_hook(
         dir.path(),
         "validate.sh",
         &input(),
         &store,
         &Limits::default(),
-    )
-    .unwrap();
-
-    let executed = std::path::PathBuf::from(&output.errors[0].message);
-    assert_ne!(
-        executed,
-        dir.path().join("validate.sh").canonicalize().unwrap()
+        || fs::write(&script_path, tampered_content).unwrap(),
     );
-    assert!(!executed.exists());
+
+    assert!(!dir.path().join("tampered_ran").exists());
 }
