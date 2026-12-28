@@ -12,6 +12,10 @@
 - [x] integrate the parser into existing functions
 - [x] next task uses parser, "location" added to each task struct
 
+- [ ] foo bar
+  - [ ] baz #onboarding
+    __Email:__ someone@something.com
+
 ## small cli fixes
 - [x] "tasks" is an alias for task subcommand
 
@@ -1188,12 +1192,11 @@ VS Code commands/keybindings — only an extension's own
   - [x] lint/format/typecheck (`tsc --noEmit`, eslint) as part of the build
   - [x] bundle with `esbuild` so `vscode-languageclient` is included and the `.vsix` stays small; add `.vscodeignore`
 
-- [ ] workspace trust (security — must be settled before the first release)
-  Form validation scripts (see `doc/usage/form_validation_scripts.md`) execute project code. Opening an untrusted repo in VS Code must not implicitly start the script runner.
-  - [ ] declare `capabilities.untrustedWorkspaces` in `package.json` and decide: `"supported": false` (server does not start) vs. `"limited"` (server runs, but without scripts)
-  - [ ] if `"limited"`: needs a server-side switch to disable form scripts (e.g. `initializationOptions.formScripts = false`) — VS Code's workspace trust and mdagile's own trust store (`agile trust`) are independent layers, do not conflate them
+- [ ] workspace trust
+  Running form validation scripts is already gated by mdagile's own trust store (`agile trust`, see `doc/usage/form_validation_scripts.md`), so the server never runs an untrusted script. VS Code's workspace trust is a separate layer; it matters for what the extension itself executes.
+  - [ ] `capabilities.untrustedWorkspaces` in `package.json`: `"limited"`, with `mdagile.serverPath` listed under `restrictedConfigurations`, so a repo's `.vscode/settings.json` can't make the extension run a binary from inside the repo (only relevant once `mdagile.serverPath` exists, see "server discovery & settings")
   - [ ] `capabilities.virtualWorkspaces: false` (the server needs a real file system for config discovery and scripts)
-  - [ ] the extension never trusts scripts on the user's behalf; E031 "not trusted" points to `agile trust <script>` (optional later: an explicit command that runs it after a confirmation dialog)
+  - [ ] document that VS Code workspace trust and `agile trust` are independent; the extension never trusts scripts on the user's behalf (E031 "not trusted" already points to `agile trust`)
 
 - [ ] language registration
   - [ ] `contributes.languages`: register a `mdagile` language id with the `*.agile.md` filename pattern, so users don't need `files.associations` in their own `settings.json`
