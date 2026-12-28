@@ -12,10 +12,6 @@
 - [x] integrate the parser into existing functions
 - [x] next task uses parser, "location" added to each task struct
 
-- [ ] foo bar
-  - [ ] baz #onboarding
-    __Email:__ someone@something.com
-
 ## small cli fixes
 - [x] "tasks" is an alias for task subcommand
 
@@ -1225,8 +1221,8 @@ VS Code commands/keybindings — only an extension's own
 - [ ] custom commands (the actual reason for a real extension)
   - [x] `contributes.commands` entries for the six `mdagile.jump.*` actions (see `doc/usage/lsp_task_navigation.md`)
   - [x] command implementations: `vscode.commands.registerCommand` → `client.sendRequest("workspace/executeCommand", { command, arguments })`, passing current document URI (+ cursor line for `next*`/`previous*`)
-  - [ ] verify the server's `window/showDocument` jump end-to-end in VS Code (cursor line, reveal, focus); when there is no target the server returns `false` — show an information message (e.g. "no open task found") instead of failing silently
-    Implemented: the extension shows an information message when the server returns `false`. Still open: verify the jump manually in VS Code (F5 dev host) — not checked yet.
+  - [x] verify the server's `window/showDocument` jump end-to-end in VS Code (cursor line, reveal, focus); when there is no target the server returns `false` — show an information message (e.g. "no open task found") instead of failing silently
+    Implemented: the extension shows an information message when the server returns `false`. Verified manually in the VS Code dev host by the user.
   - [x] guard the commands with `when: resourceFilename =~ /\.agile\.md$/` for palette visibility and keybindings
     Done with the context key `mdagile.isTaskFile` (palette `when` and keybindings) instead of a filename regex.
   - [x] `contributes.keybindings`: sensible defaults for the jump commands, checked for collisions with built-ins and common extensions (prefer a chord prefix); document them, allow user override as usual via `keybindings.json`
