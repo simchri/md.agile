@@ -1,0 +1,52 @@
+// Customizing the mdagile jump keybindings.
+//
+// Each block below pairs, for one command:
+//   1. the entries for keybindings.json (Preferences: Open Keyboard Shortcuts (JSON))
+//      - the "-command" line removes the default, the other line sets yours
+//   2. the matching entry for settings.json, so the quick pick shows your key
+//
+// Copy both parts of a block into the respective file and edit the keys.
+// The defaults are listed here; changing nothing reproduces them.
+// (VS Code has no API to look up keybindings, hence the separate label.)
+
+// ---- mdagile.jump.highestPriorityOpen ----------------------------------
+// keybindings.json:
+//   { "key": "ctrl+k o", "command": "-mdagile.jump.highestPriorityOpen" },
+//   { "key": "ctrl+k o", "command": "mdagile.jump.highestPriorityOpen", "when": "mdagile.isTaskFile && editorTextFocus" },
+// settings.json (inside "mdagile.jump.keyLabels"):
+//   "mdagile.jump.highestPriorityOpen": "Ctrl+K O",
+
+// ---- mdagile.jump.highestPriorityMy ------------------------------------
+// keybindings.json:
+//   { "key": "ctrl+k m", "command": "-mdagile.jump.highestPriorityMy" },
+//   { "key": "ctrl+k m", "command": "mdagile.jump.highestPriorityMy", "when": "mdagile.isTaskFile && editorTextFocus" },
+// settings.json:
+//   "mdagile.jump.highestPriorityMy": "Ctrl+K M",
+
+// ---- mdagile.jump.nextOpen ---------------------------------------------
+// keybindings.json:
+//   { "key": "ctrl+k n", "command": "-mdagile.jump.nextOpen" },
+//   { "key": "ctrl+k n", "command": "mdagile.jump.nextOpen", "when": "mdagile.isTaskFile && editorTextFocus" },
+// settings.json:
+//   "mdagile.jump.nextOpen": "Ctrl+K N",
+
+// ---- mdagile.jump.previousOpen -----------------------------------------
+// keybindings.json:
+//   { "key": "ctrl+k p", "command": "-mdagile.jump.previousOpen" },
+//   { "key": "ctrl+k p", "command": "mdagile.jump.previousOpen", "when": "mdagile.isTaskFile && editorTextFocus" },
+// settings.json:
+//   "mdagile.jump.previousOpen": "Ctrl+K P",
+
+// ---- mdagile.jump.nextMy -----------------------------------------------
+// keybindings.json:
+//   { "key": "ctrl+alt+j", "command": "-mdagile.jump.nextMy" },
+//   { "key": "ctrl+alt+j", "command": "mdagile.jump.nextMy", "when": "mdagile.isTaskFile && editorTextFocus" },
+// settings.json:
+//   "mdagile.jump.nextMy": "Ctrl+Alt+J",
+
+// ---- mdagile.jump.previousMy -------------------------------------------
+// keybindings.json:
+//   { "key": "ctrl+alt+k", "command": "-mdagile.jump.previousMy" },
+//   { "key": "ctrl+alt+k", "command": "mdagile.jump.previousMy", "when": "mdagile.isTaskFile && editorTextFocus" },
+// settings.json:
+//   "mdagile.jump.previousMy": "Ctrl+Alt+K",

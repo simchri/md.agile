@@ -30,8 +30,11 @@ for what each action does.
 In task files a status bar entry "mdagile: Jump to task" and a CodeLens at the
 top of the file open a quick pick with all six jump actions (also available as
 the command `mdagile: Jump to Task...`). Each entry shows its default
-keybinding (user overrides in `keybindings.json` are not reflected, VS Code has
-no API to look them up). Set `mdagile.codeLens.enabled` to
+keybinding. VS Code has no API to look up your actual keybindings, so if you
+change them, mirror them in the setting `mdagile.jump.keyLabels` (command id →
+text). `extensions/vscode/examples/keybindings.example.jsonc` lists, per
+command, the `keybindings.json` entries (remove default, set yours) next to the
+matching `settings.json` label to copy and edit. Set `mdagile.codeLens.enabled` to
 `false` to hide the CodeLens.
 
 ### Default keybindings
@@ -93,6 +96,7 @@ keys for mdagile files only:
 | Name | Description |
 |---|---|
 | `mdagile.codeLens.enabled` | Show the "Jump to task..." CodeLens at the top of `*.agile.md` files (default `true`). |
+| `mdagile.jump.keyLabels` | Keybinding text shown in the "Jump to task..." quick pick, by command id (display only; keep in sync with `keybindings.json`). Default `{}`: the default keybindings are shown. |
 | `mdagile.serverPath` | Path of the `agilels` executable. Empty (default): `agilels` is looked up on `PATH`. Use an absolute path for custom installs, or if VS Code is started from a desktop launcher that doesn't see your shell's `PATH`. Ignored from workspace settings until the workspace is trusted. Changing it offers a server restart. |
 | `mdagile.trace.server` | `off` (default), `messages` or `verbose`: trace the LSP communication into the `mdagile` output channel. |
 | `mdagile: Restart Language Server` | Restart all language servers, e.g. after upgrading mdagile. |

@@ -9,3 +9,4 @@ eslint.config.mjs
 .gitignore
 package-lock.json
 **/*.map
+examples/**

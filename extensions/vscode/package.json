@@ -31,6 +31,14 @@
           "default": true,
           "markdownDescription": "Show a \"Jump to task...\" CodeLens at the top of `*.agile.md` files."
         },
+        "mdagile.jump.keyLabels": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": {
+            "type": "string"
+          },
+          "markdownDescription": "Keybinding text shown next to the jump actions in the \"Jump to task...\" quick pick, by command id, e.g. `{ \"mdagile.jump.nextOpen\": \"Ctrl+J\" }`. This is display only: VS Code offers no way to look up your keybindings, so keep it in sync with your `keybindings.json`. Unlisted commands show the default keybinding."
+        },
         "mdagile.serverPath": {
           "type": "string",
           "default": "",

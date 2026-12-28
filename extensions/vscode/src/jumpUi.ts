@@ -11,7 +11,7 @@ interface PackagedKeybinding {
 }
 
 // VS Code has no API to look up the keybinding of a command, so this shows
-// the defaults from package.json (not the user's overrides in keybindings.json).
+// the defaults from package.json unless overridden by `mdagile.jump.keyLabels`.
 function defaultKeys(context: vscode.ExtensionContext): Map<string, string> {
   const packaged = (
     context.extension.packageJSON as {
@@ -35,10 +35,14 @@ function defaultKeys(context: vscode.ExtensionContext): Map<string, string> {
 }
 
 async function pickJump(keys: Map<string, string>): Promise<void> {
+  // `mdagile.jump.keyLabels` lets users show their own keybindings.
+  const labels = vscode.workspace
+    .getConfiguration("mdagile")
+    .get<Record<string, string>>("jump.keyLabels", {});
   const choice = await vscode.window.showQuickPick(
     JUMP_COMMANDS.map((command) => ({
       label: command.label,
-      description: keys.get(command.id),
+      description: labels[command.id] ?? keys.get(command.id),
       command: command.id,
     })),
     { placeHolder: "Jump to task" },
