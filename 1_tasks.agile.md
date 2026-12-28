@@ -1183,72 +1183,60 @@ VS Code commands/keybindings — only an extension's own
   - [ ] new `extensions/vscode` (or similar) directory/package, independent of the `crates/` Rust workspace
   - [ ] `package.json`: name, activationEvents (`onLanguage:mdagile`), `engines.vscode`
   - [ ] minimal `extension.ts` using `vscode-languageclient` to spawn `agilels` and start the client
+  - [ ] build the extension inside the `devenv` container like everything else (Node toolchain in `docker/Dockerfile`), with a `make` target (e.g. `make test-vscode`)
+  - [ ] lint/format/typecheck (`tsc --noEmit`, eslint) as part of the build
+  - [ ] bundle with `esbuild` so `vscode-languageclient` is included and the `.vsix` stays small; add `.vscodeignore`
+
+- [ ] workspace trust (security — must be settled before the first release)
+  Form validation scripts (see `doc/usage/form_validation_scripts.md`) execute project code. Opening an untrusted repo in VS Code must not implicitly start the script runner.
+  - [ ] declare `capabilities.untrustedWorkspaces` in `package.json` and decide: `"supported": false` (server does not start) vs. `"limited"` (server runs, but without scripts)
+  - [ ] if `"limited"`: needs a server-side switch to disable form scripts (e.g. `initializationOptions.formScripts = false`) — VS Code's workspace trust and mdagile's own trust store (`agile trust`) are independent layers, do not conflate them
+  - [ ] `capabilities.virtualWorkspaces: false` (the server needs a real file system for config discovery and scripts)
+  - [ ] the extension never trusts scripts on the user's behalf; E031 "not trusted" points to `agile trust <script>` (optional later: an explicit command that runs it after a confirmation dialog)
 
 - [ ] language registration
   - [ ] `contributes.languages`: register a `mdagile` language id with the `*.agile.md` filename pattern, so users don't need `files.associations` in their own `settings.json`
   - [ ] decide: base grammar on plain `markdown` (TextMate grammar injection) vs. a dedicated grammar, so normal Markdown editing features (preview, etc.) still work on `.agile.md` files
+  - [ ] client `documentSelector` by file pattern (`**/*.agile.md`), not only by language id, so the LSP also attaches if the language id is plain `markdown`
+  - [ ] `documentSelector` also includes the config files the server tracks (`mdagile.toml`, see `CONFIG_FILE_NAMES` in `lsp/mod.rs`), since the server validates them as documents (`is_config_uri`)
+  - [ ] semantic tokens: the legend uses standard types (keyword/property/parameter/number) — verify in a real theme that they stay distinguishable on top of the Markdown grammar; add `contributes.semanticTokenScopes` fallbacks if not
+  - [ ] `configurationDefaults` for `[mdagile]` (e.g. `editor.semanticHighlighting.enabled`, `editor.quickSuggestions` so marker completion works inside markdown, where quick suggestions are off by default)
 
 - [ ] server discovery & settings
   - [ ] `mdagile.serverPath` setting (default: look up `agilels` on `PATH`; explicit override for custom installs)
   - [ ] `mdagile.trace.server` setting for LSP protocol tracing (standard `vscode-languageclient` convention)
-  - [ ] friendly error message / output-channel log if `agilels` can't be found or fails to start (point at `doc/installation/install.md`)
+  - [ ] friendly error message / output-channel log if `agilels` can't be found or fails to start (point at `doc/installation/install.md`); mention that VS Code launched from a desktop launcher often has a different `PATH` than the shell, and name `mdagile.serverPath`
+  - [ ] react to `mdagile.serverPath` changes (`onDidChangeConfiguration`, offer a restart)
+  - [ ] `mdagile: Restart Language Server` command (needed after a package upgrade or changing `serverPath`)
+  - [ ] `mdagile: Show Server Log` command (open the output channel; the server also logs to a file, see `lsp/logger.rs`)
+  - [ ] multi-root workspaces: one client per workspace folder, or one client with multiple roots — decide (the server currently keeps a single `root`)
+  - [ ] version handshake: warn if the installed `agilels` is older/newer than the extension supports (e.g. missing `mdagile.jump.*` commands)
 
 - [ ] custom commands (the actual reason for a real extension)
   - [ ] `contributes.commands` entries for the six `mdagile.jump.*` actions (see `doc/usage/lsp_task_navigation.md`)
   - [ ] command implementations: `vscode.commands.registerCommand` → `client.sendRequest("workspace/executeCommand", { command, arguments })`, passing current document URI (+ cursor line for `next*`/`previous*`)
-  - [ ] `contributes.keybindings`: sensible defaults for the jump commands (document them, allow user override as usual via `keybindings.json`)
+  - [ ] verify the server's `window/showDocument` jump end-to-end in VS Code (cursor line, reveal, focus); when there is no target the server returns `false` — show an information message (e.g. "no open task found") instead of failing silently
+  - [ ] guard the commands with `when: resourceFilename =~ /\.agile\.md$/` for palette visibility and keybindings
+  - [ ] `contributes.keybindings`: sensible defaults for the jump commands, checked for collisions with built-ins and common extensions (prefer a chord prefix); document them, allow user override as usual via `keybindings.json`
   - [ ] confirm standard `textDocument/declaration`/`implementation` (`Shift+F12`/`Ctrl+F12`) keep working out of the box (no extra wiring needed, just don't break them)
+  - [ ] optional, later: status-bar item / CodeLens for "next task"
+
+- [ ] testing & CI
+  - [ ] integration tests with `@vscode/test-electron` + `@vscode/test-cli`: extension activates on a `.agile.md` file, diagnostics appear for an invalid task, a jump command moves the cursor
 
 - [ ] packaging & distribution
   - [ ] `vsce package` → produces a `.vsix`; decide whether this also ships from `make package`/`dist/` alongside the other `mdagile-*` packages
   - [ ] decide on distribution channel: VS Code Marketplace vs. Open VSX vs. manual `.vsix` install only (`code --install-extension <path>.vsix`) — keep install config-file-first / no-GUI where possible
+  - [ ] decide: bundle `agilels` in a platform-specific `.vsix` (`vsce package --target`; removes the PATH problem, multiplies the build matrix) vs. requiring `mdagile-lsp` separately. Recommended first step: do not bundle, document the dependency
+  - [ ] manifest metadata for any channel: `publisher`, `repository`, `license`, `icon`, `categories`, `keywords`; extension `README.md` and `CHANGELOG.md`
   - [ ] versioning: tie extension version to `mdagile` release or version independently
 
 - [ ] docs
   - [ ] rewrite `doc/installation/vscode.md` once the extension exists: install via `code --install-extension <id-or-vsix>`, minimal/no `settings.json` needed
   - [ ] update `doc/usage/lsp_task_navigation.md` "Editor setup" section accordingly
+  - [ ] `doc/installation/install.md` mentions the extension; the extension README links back to it
 
-Roadmap review (additions to the above; the original tasks stay valid)
-
-- [ ] workspace trust (security — must come before the first release)
-  Form validation scripts (see `doc/usage/form_validation_scripts.md`) execute project code. Opening an untrusted repo in VS Code must not start `agilels`' script runner implicitly.
-  - [ ] declare `capabilities.untrustedWorkspaces` in `package.json` and decide: `"supported": false` (server does not start) vs. `"limited"` (server runs, but no scripts)
-  - [ ] if `"limited"`: needs a server-side switch to disable form scripts (e.g. `initializationOptions.formScripts = false`, or an env var) — VS Code's workspace trust and mdagile's own trust store (`agile trust`) are independent layers, do not conflate them
-  - [ ] `capabilities.virtualWorkspaces: false` (server needs a real file system, config discovery and scripts use paths)
-  - [ ] document that the extension never trusts scripts on the user's behalf; E031 "not trusted" must point to `agile trust <script>` (optional later: an explicit command/code action that runs it after a confirmation dialog)
-
-- [ ] language registration: refinements
-  - [ ] set the client `documentSelector` by file pattern (`**/*.agile.md`), not only by language id, so the LSP also attaches if the language id is plain `markdown`
-  - [ ] `documentSelector` must also include the config files the server tracks (`mdagile.toml`, see `CONFIG_FILE_NAMES` in `lsp/mod.rs`), since the server validates them as documents (`is_config_uri`)
-  - [ ] semantic tokens: the legend uses standard types (keyword/property/parameter/number) — verify in a real theme that they render distinguishably on top of the Markdown grammar; add `contributes.semanticTokenScopes` fallbacks if not
-  - [ ] `configurationDefaults` for `[mdagile]` (e.g. `editor.semanticHighlighting.enabled`, `editor.quickSuggestions` / trigger characters so marker completion works inside markdown, where quick suggestions are off by default)
-
-- [ ] server discovery & lifecycle: refinements
-  - [ ] GUI-launched VS Code (macOS/Linux desktop launchers) often has a different `PATH` than the shell; the error message from "friendly error message" should say so and name `mdagile.serverPath`
-  - [ ] `mdagile: Restart Language Server` command (needed after `cargo install`/package upgrade, and after changing `serverPath`)
-  - [ ] react to `mdagile.serverPath` changes (restart prompt) via `onDidChangeConfiguration`
-  - [ ] `mdagile: Show Server Log` command (open the output channel; the server also logs to a file, see `lsp/logger.rs`)
-  - [ ] multi-root workspaces: one client per workspace folder, or one client with multiple roots — decide (server currently keeps a single `root`)
-  - [ ] version handshake: warn if the installed `agilels` is older/newer than what the extension supports (e.g. missing `mdagile.jump.*` commands)
-
-- [ ] custom commands: refinements
-  - [ ] `mdagile.jump.*` relies on the server's `window/showDocument` request — verify VS Code's handling (cursor line, reveal, `takeFocus`) end-to-end, and what happens when there is no target (the server returns `false`: show an information message such as "no open task found" instead of failing silently)
-  - [ ] commands operate on the active editor — guard with `when: editorLangId == mdagile` / `resourceFilename =~ /\.agile\.md$/` for palette visibility and keybindings
-  - [ ] keybinding defaults: check for collisions with built-in VS Code and common extensions' bindings; prefer a chord prefix (e.g. `ctrl+k ctrl+…`)
-  - [ ] optional: status-bar item / CodeLens for "next task"; defer until the basics work
-
-- [ ] testing & CI (currently no task covers this; the Rust side has 1500+ tests, the extension has none)
-  - [ ] unit/integration tests with `@vscode/test-electron` + `@vscode/test-cli`: extension activates on a `.agile.md` file, diagnostics appear for an invalid task, a jump command moves the cursor
-  - [ ] lint/format/typecheck (`tsc --noEmit`, eslint) in the build
-  - [ ] build the extension inside the `devenv` container like everything else (Node toolchain in `docker/Dockerfile`), and add a `make` target (e.g. `make test-vscode`)
-  - [ ] bundle with `esbuild` so the `.vsix` is small and `vscode-languageclient` is included; `.vscodeignore`
-
-- [ ] packaging & distribution: refinements
-  - [ ] bundling `agilels` inside the `.vsix` (platform-specific `.vsix` via `vsce package --target`) vs. requiring a separate install via `mdagile-lsp`: decide — bundling removes the PATH problem but multiplies the build matrix. Recommended first step: do not bundle, document the dependency
-  - [ ] extension manifest metadata for any channel: `publisher`, `repository`, `license`, `icon`, `categories`, `keywords`, `README.md` and `CHANGELOG.md` within the extension
-  - [ ] the CLI install docs (`doc/installation/install.md`) must mention the extension, and the extension README must link back to them
-
-- [ ] open question: does "VSCode support" also include the GUI/CLI side (`agile` features beyond the LSP)? Task-board view in a VS Code webview is explicitly out of scope for this milestone
+- [ ] open question: does "VSCode support" go beyond the LSP (e.g. a task-board webview)? Assumed out of scope for this milestone
 
 #MILESTONE: VSCode support
 
