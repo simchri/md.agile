@@ -1206,7 +1206,7 @@ VS Code commands/keybindings — only an extension's own
   - [x] context key `mdagile.isTaskFile` (set by the extension for `*.agile.md` editors), so keybindings/menus can target mdagile files only via `when`; activation events `onLanguage:markdown` + `workspaceContains:**/*.agile.md` instead of the unregistered `onLanguage:mdagile`
   - [x] client `documentSelector` by file pattern (`**/*.agile.md`), not only by language id, so the LSP also attaches if the language id is plain `markdown`
   - [x] `documentSelector` also includes the config files the server tracks (`mdagile.toml`, see `CONFIG_FILE_NAMES` in `lsp/mod.rs`), since the server validates them as documents (`is_config_uri`)
-  - [ ] semantic tokens: the legend uses standard types (keyword/property/parameter/number) — verify in a real theme that they stay distinguishable on top of the Markdown grammar; add `contributes.semanticTokenScopes` fallbacks if not
+  - [x] semantic tokens: the legend uses standard types (keyword/property/parameter/number) — verify in a real theme that they stay distinguishable on top of the Markdown grammar; add `contributes.semanticTokenScopes` fallbacks if not
   - [-] `configurationDefaults` for `[mdagile]` (e.g. `editor.semanticHighlighting.enabled`, `editor.quickSuggestions` so marker completion works inside markdown, where quick suggestions are off by default)
     Cancelled: there is no `mdagile` language id (files stay `markdown`), and `[markdown]` defaults would change settings for all Markdown files. Not needed anyway: the server advertises `#` and `@` as completion trigger characters, which work independent of `editor.quickSuggestions`; semantic highlighting is on by default in most themes.
 
