@@ -53,7 +53,17 @@ impl TrustStore {
             std::fs::create_dir_all(parent).map_err(TrustError::Io)?;
         }
         let json = serde_json::to_string_pretty(self).map_err(TrustError::Malformed)?;
-        std::fs::write(path, json + "\n").map_err(TrustError::Io)
+        // Write a sibling temp file and rename it over the store, so readers
+        // never see a half-written file.
+        let mut temp_name = path.file_name().unwrap_or_default().to_os_string();
+        temp_name.push(format!(".{}.tmp", std::process::id()));
+        let temp_path = path.with_file_name(temp_name);
+        let written = std::fs::write(&temp_path, json + "\n")
+            .and_then(|()| std::fs::rename(&temp_path, path));
+        if written.is_err() {
+            let _ = std::fs::remove_file(&temp_path);
+        }
+        written.map_err(TrustError::Io)
     }
 
     pub fn is_trusted(&self, script: &str, sha256: &str) -> bool {

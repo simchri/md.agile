@@ -195,3 +195,40 @@ fn fingerprint_reports_an_unreadable_script() {
         FingerprintError::Path(ScriptPathError::NotFound)
     ));
 }
+
+#[test]
+fn saving_replaces_the_store_without_ever_exposing_a_partial_file() {
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("trust.json");
+    let mut old_store = TrustStore::default();
+    old_store.trust("old.sh", "abc");
+    old_store.save(&path).unwrap();
+    let mut reader = fs::File::open(&path).unwrap();
+    let mut new_store = TrustStore::default();
+    new_store.trust("new.sh", "def");
+
+    new_store.save(&path).unwrap();
+
+    // A reader that opened the file before the save still sees the complete old store.
+    let mut seen = String::new();
+    std::io::Read::read_to_string(&mut reader, &mut seen).unwrap();
+    let seen_store: TrustStore = serde_json::from_str(&seen).unwrap();
+    assert!(seen_store.is_trusted("old.sh", "abc"));
+    assert!(!seen_store.is_trusted("new.sh", "def"));
+}
+
+#[test]
+fn saving_leaves_no_temporary_files_behind() {
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("trust.json");
+    let mut store = TrustStore::default();
+    store.trust("validate.sh", "abc");
+
+    store.save(&path).unwrap();
+
+    let names: Vec<_> = fs::read_dir(dir.path())
+        .unwrap()
+        .map(|e| e.unwrap().file_name())
+        .collect();
+    assert_eq!(names, ["trust.json"]);
+}

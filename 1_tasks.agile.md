@@ -1123,7 +1123,7 @@ users don't have to think about it. Design plan: see
       form_script/mod.rs: the script is hashed and then executed as two separate steps.
       Already noted as a known gap in the plan, but real if the file is writable by others.
       Ties in with the `trust::fingerprint` refactoring below.
-    - [ ] trust: make `TrustStore::save` atomic (write temp file + rename)
+    - [x] trust: make `TrustStore::save` atomic (write temp file + rename)
       trust/mod.rs: `save` is not atomic, so two concurrent `agile trust` runs can lose an entry.
     - [x] docs: state that trust only covers the script file itself, not files it imports
       trust/mod.rs: only the content of the script file is hashed. Imports and helper files the script uses are not covered; editing them does not revoke trust.
