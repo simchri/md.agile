@@ -29,7 +29,9 @@ for what each action does.
 
 In task files a status bar entry "mdagile: Jump to task" and a CodeLens at the
 top of the file open a quick pick with all six jump actions (also available as
-the command `mdagile: Jump to Task...`). Set `mdagile.codeLens.enabled` to
+the command `mdagile: Jump to Task...`). Each entry shows its default
+keybinding (user overrides in `keybindings.json` are not reflected, VS Code has
+no API to look them up). Set `mdagile.codeLens.enabled` to
 `false` to hide the CodeLens.
 
 ### Default keybindings

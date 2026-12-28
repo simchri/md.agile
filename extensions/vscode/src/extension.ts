@@ -49,7 +49,7 @@ export async function activate(
       }
     }),
     ...registerJumpCommands(clients, output),
-    ...registerJumpUi(),
+    ...registerJumpUi(context),
     vscode.commands.registerCommand("mdagile.restartServer", restart),
     vscode.commands.registerCommand("mdagile.showServerLog", () =>
       output.show(true),

@@ -5,10 +5,40 @@ export const PICK_COMMAND = "mdagile.jump.pick";
 
 const TASK_FILE_GLOB = "**/*.agile.md";
 
-async function pickJump(): Promise<void> {
+interface PackagedKeybinding {
+  command: string;
+  key: string;
+}
+
+// VS Code has no API to look up the keybinding of a command, so this shows
+// the defaults from package.json (not the user's overrides in keybindings.json).
+function defaultKeys(context: vscode.ExtensionContext): Map<string, string> {
+  const packaged = (
+    context.extension.packageJSON as {
+      contributes?: { keybindings?: PackagedKeybinding[] };
+    }
+  ).contributes?.keybindings;
+  const keys = new Map<string, string>();
+  for (const { command, key } of packaged ?? []) {
+    const pretty = key
+      .split(" ")
+      .map((chord) =>
+        chord
+          .split("+")
+          .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+          .join("+"),
+      )
+      .join(" ");
+    keys.set(command, pretty);
+  }
+  return keys;
+}
+
+async function pickJump(keys: Map<string, string>): Promise<void> {
   const choice = await vscode.window.showQuickPick(
     JUMP_COMMANDS.map((command) => ({
       label: command.label,
+      description: keys.get(command.id),
       command: command.id,
     })),
     { placeHolder: "Jump to task" },
@@ -48,7 +78,10 @@ class JumpCodeLensProvider implements vscode.CodeLensProvider {
 }
 
 // Status bar entry and CodeLens, both opening the jump quick pick.
-export function registerJumpUi(): vscode.Disposable[] {
+export function registerJumpUi(
+  context: vscode.ExtensionContext,
+): vscode.Disposable[] {
+  const keys = defaultKeys(context);
   const item = vscode.window.createStatusBarItem(
     vscode.StatusBarAlignment.Left,
     0,
@@ -80,6 +113,6 @@ export function registerJumpUi(): vscode.Disposable[] {
       { pattern: TASK_FILE_GLOB },
       lenses,
     ),
-    vscode.commands.registerCommand(PICK_COMMAND, pickJump),
+    vscode.commands.registerCommand(PICK_COMMAND, () => pickJump(keys)),
   ];
 }
