@@ -32,7 +32,13 @@ export async function activate(
 
   const serverOptions: ServerOptions = { command: "agilels", args: [] };
   const clientOptions: LanguageClientOptions = {
-    documentSelector: [{ scheme: "file", pattern: "**/*.agile.md" }],
+    // The server also validates the config files it tracks (CONFIG_FILE_NAMES
+    // in crates/cli/src/config/mod.rs), which are not Markdown.
+    documentSelector: [
+      { scheme: "file", pattern: "**/*.agile.md" },
+      { scheme: "file", pattern: "**/mdagile.toml" },
+      { scheme: "file", pattern: "**/.mdagile.toml" },
+    ],
   };
 
   client = new LanguageClient(
