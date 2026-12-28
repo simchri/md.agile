@@ -12,7 +12,12 @@ writeFileSync(
   JSON.stringify({ "mdagile.serverPath": serverPath }),
 );
 
+// Pinned, so the tests do not change with every VS Code release. Bump
+// deliberately. (The extension supports `engines.vscode` in package.json.)
+const VSCODE_VERSION = "1.151.1";
+
 const base = {
+  version: VSCODE_VERSION,
   launchArgs: [
     "--disable-extensions",
     "--disable-workspace-trust",
