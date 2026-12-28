@@ -17,27 +17,27 @@ RUN chown -R ${UID} /home/${USER}
 RUN cargo install cargo-binstall@1.18.1 --locked
 
 RUN apt-get update && apt-get install --yes \
-      bash \
-      bats \
-      build-essential \
-      curl \
-      file \
+      bash=5.2.37-2+b10 \
+      bats=1.11.1-1 \
+      build-essential=12.12 \
+      curl=8.14.1-2+deb13u7 \
+      file=1:5.46-5 \
       g++ \
-      git \
-      libayatana-appindicator3-dev \
+      git=1:2.47.3-0+deb13u1 \
+      libayatana-appindicator3-dev=0.5.94-1 \
       libcanberra-gtk3-module=0.30-18 \
-      libglib2.0-dev \
-      librsvg2-dev \
-      libssl-dev \
-      libsqlite3-dev \
-      libwebkit2gtk-4.1-dev \
-      libxdo-dev \
-      libssl-dev \
-      make \
-      rpm \
-      sudo \
-      vim \
-      wget
+      libglib2.0-dev=2.84.4-3~deb13u5 \
+      librsvg2-dev=2.60.0+dfsg-1+deb13u1 \
+      libssl-dev=3.5.10-1~deb13u1 \
+      libsqlite3-dev=3.46.1-7+deb13u2 \
+      libwebkit2gtk-4.1-dev=2.54.5-1~deb13u1 \
+      libxdo-dev=1:3.20160805.1-5.1 \
+      libssl-dev=3.5.10-1~deb13u1 \
+      make=4.4.1-2 \
+      rpm=4.20.1+dfsg-3 \
+      sudo=1.9.16p2-3+deb13u9 \
+      vim=2:9.1.1230-2+deb13u2 \
+      wget=1.25.0-2
 
 RUN cargo binstall dioxus-cli@0.7.7
 

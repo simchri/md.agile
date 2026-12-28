@@ -14,6 +14,7 @@
 #   make test-autogit   - run the autogit bats suite
 #   make test-vscode    - typecheck, lint, format-check and build the VS Code extension
 #   make test-vscode-integration - run the VS Code extension's integration tests (real VS Code, headless) against a freshly built agilels
+#   make update-all    - update all pinned dev environment components (see "Dev environment update targets" below)
 #   make build-vscode   - production-bundle the VS Code extension (extensions/vscode/out)
 
 SHELL := bash
@@ -40,7 +41,9 @@ COMPOSE_RUN := docker compose run --rm -T $(COMPOSE_SERVICE) -c
 
 VERSION := $(shell sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 
-.PHONY: help toolchain build-release test test-mdagile test-autogit test-vscode test-vscode-integration build-vscode package clean-package detect-packaging-system install smoketest-install
+.PHONY: help toolchain build-release test test-mdagile test-autogit test-vscode test-vscode-integration build-vscode package clean-package detect-packaging-system install smoketest-install \
+        update-docker-image update-debs update-cargo-tools update-vscode-version update-containers \
+        update-cargo-deps update-npm-deps update-all
 
 .DEFAULT_GOAL := help
 
@@ -113,3 +116,45 @@ install: package detect-packaging-system
 smoketest-install: package
 	scripts/smoketest-install.sh debian $(VERSION)
 	scripts/smoketest-install.sh rpm $(VERSION)
+
+## ── Dev environment update targets ──────────────────────────────────────────
+# Each target rewrites one kind of pin (Dockerfiles, .vscode-test.mjs, lock
+# files); review the diff and run `make test` afterwards.
+
+## Pin the Rust and Node base image digests in docker/Dockerfile and docker/Dockerfile.vscode.
+update-docker-image:
+	bash scripts/update/docker_image.bash
+
+## Pin apt package versions in docker/Dockerfile and docker/Dockerfile.vscode.
+update-debs:
+	bash scripts/update/debs.bash
+
+## Update pinned cargo tool versions (cargo-binstall, dioxus-cli) in docker/Dockerfile.
+update-cargo-tools:
+	bash scripts/update/cargo_tools.bash
+
+## Update the pinned VS Code version used by the extension integration tests.
+update-vscode-version:
+	bash scripts/update/vscode_version.bash
+
+## Rebuild the dev and VS Code docker images.
+update-containers:
+	docker compose build $(COMPOSE_SERVICE) vscode-container
+
+## Run cargo update to refresh Cargo.lock.
+update-cargo-deps:
+	bash scripts/update/cargo_dependencies.bash
+
+## Update the npm dependencies of the VS Code extension (package.json + package-lock.json).
+update-npm-deps:
+	bash scripts/update/npm_dependencies.bash
+
+## Update all dev environment components in order.
+update-all:
+	$(MAKE) update-docker-image
+	$(MAKE) update-debs
+	$(MAKE) update-cargo-tools
+	$(MAKE) update-vscode-version
+	$(MAKE) update-containers
+	$(MAKE) update-cargo-deps
+	$(MAKE) update-npm-deps
