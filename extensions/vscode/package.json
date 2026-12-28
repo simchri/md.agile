@@ -4,5 +4,35 @@
   "description": "VS Code support for mdagile task files (*.agile.md)",
   "version": "0.1.0",
   "license": "MIT",
-  "private": true
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:mdagile",
+    "workspaceContains:**/*.agile.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "format:check": "prettier --check .",
+    "format": "prettier --write .",
+    "check": "npm run typecheck && npm run lint && npm run format:check",
+    "build": "node esbuild.mjs",
+    "build:production": "node esbuild.mjs --production"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "@types/vscode": "1.85",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^12.0.0"
+  }
 }
