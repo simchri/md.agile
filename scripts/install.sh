@@ -109,6 +109,10 @@ if [ ! -f "$VSIX" ]; then
 elif command -v code >/dev/null 2>&1; then
   echo "Installing the VS Code extension: code --install-extension $VSIX --force"
   code --install-extension "$VSIX" --force
+  echo "You can uninstall the VS Code extension as follows:"
+  echo ""
+  echo "  code --uninstall-extension mdagile.mdagile"
+  echo ""
 else
   echo "Note: the 'code' command was not found on PATH; skipping the VS Code extension."
   echo "To install it later: code --install-extension $VSIX"

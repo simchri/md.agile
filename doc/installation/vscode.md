@@ -12,6 +12,8 @@ The extension does not bundle `agilels`: install it first (see
 [install.md](install.md)). If it is not found, the extension shows an error;
 point the setting `mdagile.serverPath` to the executable.
 
+Uninstall the extension with `code --uninstall-extension mdagile.mdagile`.
+
 ## Jump-to-task navigation
 
 Once connected, `agilels`'s "jump to task" navigation actions become
