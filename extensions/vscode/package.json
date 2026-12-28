@@ -26,6 +26,11 @@
     "configuration": {
       "title": "mdagile",
       "properties": {
+        "mdagile.codeLens.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show a \"Jump to task...\" CodeLens at the top of `*.agile.md` files."
+        },
         "mdagile.serverPath": {
           "type": "string",
           "default": "",
@@ -77,6 +82,11 @@
         "category": "mdagile"
       },
       {
+        "command": "mdagile.jump.pick",
+        "title": "Jump to Task...",
+        "category": "mdagile"
+      },
+      {
         "command": "mdagile.restartServer",
         "title": "Restart Language Server",
         "category": "mdagile"
@@ -89,6 +99,10 @@
     ],
     "menus": {
       "commandPalette": [
+        {
+          "command": "mdagile.jump.pick",
+          "when": "mdagile.isTaskFile"
+        },
         {
           "command": "mdagile.jump.highestPriorityOpen",
           "when": "mdagile.isTaskFile"

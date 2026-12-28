@@ -1229,7 +1229,8 @@ VS Code commands/keybindings — only an extension's own
     Mirrors the Neovim config: chords `Ctrl+K` + `O`/`M`/`N`/`P`, and `Ctrl+Alt+J`/`K` for next/previous (mine); not checked for collisions.
   - [x] confirm standard `textDocument/declaration`/`implementation` (`Shift+F12`/`Ctrl+F12`) keep working out of the box (no extra wiring needed, just don't break them)
     Not verified yet: manual check in the VS Code dev host.
-  - [ ] optional, later: status-bar item / CodeLens for "next task"
+  - [x] optional, later: status-bar item / CodeLens for "next task"
+    Both a status-bar entry and one CodeLens at the top of each task file open a quick pick of the six jumps (`mdagile.jump.pick`); setting `mdagile.codeLens.enabled`.
 
 - [ ] testing & CI
   - [ ] integration tests with `@vscode/test-electron` + `@vscode/test-cli`: extension activates on a `.agile.md` file, diagnostics appear for an invalid task, a jump command moves the cursor

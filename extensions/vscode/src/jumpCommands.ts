@@ -3,6 +3,8 @@
 // package.json.
 export interface JumpCommand {
   id: string;
+  // Shown in the quick pick; matches the command title in package.json.
+  label: string;
   // The `next*`/`previous*` commands need the cursor line as second argument.
   takesLine: boolean;
   notFoundMessage: string;
@@ -15,31 +17,37 @@ const NO_MY_TASK =
 export const JUMP_COMMANDS: readonly JumpCommand[] = [
   {
     id: "mdagile.jump.highestPriorityOpen",
+    label: "Highest-Priority Open Task",
     takesLine: false,
     notFoundMessage: NO_OPEN_TASK,
   },
   {
     id: "mdagile.jump.highestPriorityMy",
+    label: "My Highest-Priority Open Task",
     takesLine: false,
     notFoundMessage: NO_MY_TASK,
   },
   {
     id: "mdagile.jump.nextOpen",
+    label: "Next Open Task",
     takesLine: true,
     notFoundMessage: NO_OPEN_TASK,
   },
   {
     id: "mdagile.jump.previousOpen",
+    label: "Previous Open Task",
     takesLine: true,
     notFoundMessage: NO_OPEN_TASK,
   },
   {
     id: "mdagile.jump.nextMy",
+    label: "My Next Open Task",
     takesLine: true,
     notFoundMessage: NO_MY_TASK,
   },
   {
     id: "mdagile.jump.previousMy",
+    label: "My Previous Open Task",
     takesLine: true,
     notFoundMessage: NO_MY_TASK,
   },

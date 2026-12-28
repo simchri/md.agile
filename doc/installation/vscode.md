@@ -25,6 +25,13 @@ for what each action does.
   file is active) and have default keybindings, see below. If there is no
   matching task, an information message says so.
 
+### Status bar and CodeLens
+
+In task files a status bar entry "mdagile: Jump to task" and a CodeLens at the
+top of the file open a quick pick with all six jump actions (also available as
+the command `mdagile: Jump to Task...`). Set `mdagile.codeLens.enabled` to
+`false` to hide the CodeLens.
+
 ### Default keybindings
 
 They mirror the author's Neovim mapping (`<leader>gt{o,m,n,p,N,P}` and
@@ -83,6 +90,7 @@ keys for mdagile files only:
 
 | Name | Description |
 |---|---|
+| `mdagile.codeLens.enabled` | Show the "Jump to task..." CodeLens at the top of `*.agile.md` files (default `true`). |
 | `mdagile.serverPath` | Path of the `agilels` executable. Empty (default): `agilels` is looked up on `PATH`. Use an absolute path for custom installs, or if VS Code is started from a desktop launcher that doesn't see your shell's `PATH`. Ignored from workspace settings until the workspace is trusted. Changing it offers a server restart. |
 | `mdagile.trace.server` | `off` (default), `messages` or `verbose`: trace the LSP communication into the `mdagile` output channel. |
 | `mdagile: Restart Language Server` | Restart all language servers, e.g. after upgrading mdagile. |

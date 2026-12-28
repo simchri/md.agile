@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import { ClientManager } from "./clients";
 import { registerJumpCommands } from "./jump";
+import { registerJumpUi } from "./jumpUi";
 
 const TASK_FILE = /\.agile\.md$/;
 
@@ -48,6 +49,7 @@ export async function activate(
       }
     }),
     ...registerJumpCommands(clients, output),
+    ...registerJumpUi(),
     vscode.commands.registerCommand("mdagile.restartServer", restart),
     vscode.commands.registerCommand("mdagile.showServerLog", () =>
       output.show(true),
