@@ -47,6 +47,36 @@
     },
     "commands": [
       {
+        "command": "mdagile.jump.highestPriorityOpen",
+        "title": "Jump to Highest-Priority Open Task",
+        "category": "mdagile"
+      },
+      {
+        "command": "mdagile.jump.highestPriorityMy",
+        "title": "Jump to My Highest-Priority Open Task",
+        "category": "mdagile"
+      },
+      {
+        "command": "mdagile.jump.nextOpen",
+        "title": "Jump to Next Open Task",
+        "category": "mdagile"
+      },
+      {
+        "command": "mdagile.jump.previousOpen",
+        "title": "Jump to Previous Open Task",
+        "category": "mdagile"
+      },
+      {
+        "command": "mdagile.jump.nextMy",
+        "title": "Jump to My Next Open Task",
+        "category": "mdagile"
+      },
+      {
+        "command": "mdagile.jump.previousMy",
+        "title": "Jump to My Previous Open Task",
+        "category": "mdagile"
+      },
+      {
         "command": "mdagile.restartServer",
         "title": "Restart Language Server",
         "category": "mdagile"
@@ -55,6 +85,66 @@
         "command": "mdagile.showServerLog",
         "title": "Show Server Log",
         "category": "mdagile"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "mdagile.jump.highestPriorityOpen",
+          "when": "mdagile.isTaskFile"
+        },
+        {
+          "command": "mdagile.jump.highestPriorityMy",
+          "when": "mdagile.isTaskFile"
+        },
+        {
+          "command": "mdagile.jump.nextOpen",
+          "when": "mdagile.isTaskFile"
+        },
+        {
+          "command": "mdagile.jump.previousOpen",
+          "when": "mdagile.isTaskFile"
+        },
+        {
+          "command": "mdagile.jump.nextMy",
+          "when": "mdagile.isTaskFile"
+        },
+        {
+          "command": "mdagile.jump.previousMy",
+          "when": "mdagile.isTaskFile"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "mdagile.jump.highestPriorityOpen",
+        "key": "ctrl+alt+m h",
+        "when": "mdagile.isTaskFile && editorTextFocus"
+      },
+      {
+        "command": "mdagile.jump.highestPriorityMy",
+        "key": "ctrl+alt+m shift+h",
+        "when": "mdagile.isTaskFile && editorTextFocus"
+      },
+      {
+        "command": "mdagile.jump.nextOpen",
+        "key": "ctrl+alt+m n",
+        "when": "mdagile.isTaskFile && editorTextFocus"
+      },
+      {
+        "command": "mdagile.jump.previousOpen",
+        "key": "ctrl+alt+m p",
+        "when": "mdagile.isTaskFile && editorTextFocus"
+      },
+      {
+        "command": "mdagile.jump.nextMy",
+        "key": "ctrl+alt+m shift+n",
+        "when": "mdagile.isTaskFile && editorTextFocus"
+      },
+      {
+        "command": "mdagile.jump.previousMy",
+        "key": "ctrl+alt+m shift+p",
+        "when": "mdagile.isTaskFile && editorTextFocus"
       }
     ]
   },

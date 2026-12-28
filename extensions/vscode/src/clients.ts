@@ -3,7 +3,7 @@ import {
   LanguageClient,
   type DocumentSelector,
 } from "vscode-languageclient/node";
-import { missingServerCommands } from "./handshake";
+import { missingServerCommands } from "./jumpCommands";
 
 const DEFAULT_SERVER = "agilels";
 const INSTALL_GUIDE_URL =
@@ -51,6 +51,14 @@ export class ClientManager {
   private queue: Promise<void> = Promise.resolve();
 
   constructor(private readonly output: vscode.LogOutputChannel) {}
+
+  // The running client responsible for the given document, if any.
+  clientFor(uri: vscode.Uri): LanguageClient | undefined {
+    const folder = vscode.workspace.getWorkspaceFolder(uri);
+    const key = folder?.uri.toString() ?? NO_FOLDER;
+    const client = this.clients.get(key);
+    return client?.isRunning() ? client : undefined;
+  }
 
   // Start/stop clients so that they match the current workspace folders.
   sync(): Promise<void> {

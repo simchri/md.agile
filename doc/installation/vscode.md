@@ -20,27 +20,27 @@ for what each action does.
   Implementation**) work immediately — these are core VS Code commands
   that any language client wires up automatically once the server
   advertises `declarationProvider`/`implementationProvider`.
-- The custom `mdagile.jump.*` commands are **not** visible in the Command
-  Palette by default; a client extension must contribute them explicitly
-  (`contributes.commands` in `package.json`) and invoke them with
-  `vscode.commands.executeCommand("workbench.action.executeLspCommand", ...)`
-  or, more directly, by having the extension call
-  `vscode.commands.executeCommand("<command>", currentUri, currentLine)` after
-  registering the command through `vscode-languageclient`'s
-  `sendRequest("workspace/executeCommand", { command, arguments })`. Bind
-  the resulting extension commands to keybindings via `keybindings.json`,
-  e.g.:
+- The custom `mdagile.jump.*` commands are contributed by the `mdagile`
+  extension: they appear in the Command Palette (only while an `*.agile.md`
+  file is active) and have default keybindings, see below. If there is no
+  matching task, an information message says so.
 
-```json
-{
-  "key": "ctrl+alt+n",
-  "command": "mdagile.jump.nextOpen"
-}
-```
+### Default keybindings
 
-(the exact command IDs depend on how your chosen client extension
-re-exposes them — check its docs for the naming convention it uses to proxy
-`workspace/executeCommand`).
+All are chords starting with `Ctrl+Alt+M` (for mdagile) and only active while
+an `*.agile.md` file has editor focus (`when: mdagile.isTaskFile &&
+editorTextFocus`). The prefix does not collide with any VS Code default
+binding on Windows/Linux (macOS and other extensions are not checked). Override them as usual in
+`keybindings.json`.
+
+| Keys | Command |
+|---|---|
+| `Ctrl+Alt+M H` | `mdagile.jump.highestPriorityOpen` |
+| `Ctrl+Alt+M Shift+H` | `mdagile.jump.highestPriorityMy` |
+| `Ctrl+Alt+M N` | `mdagile.jump.nextOpen` |
+| `Ctrl+Alt+M P` | `mdagile.jump.previousOpen` |
+| `Ctrl+Alt+M Shift+N` | `mdagile.jump.nextMy` |
+| `Ctrl+Alt+M Shift+P` | `mdagile.jump.previousMy` |
 
 ## Workspace trust
 

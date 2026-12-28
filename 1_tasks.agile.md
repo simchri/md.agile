@@ -1223,12 +1223,16 @@ VS Code commands/keybindings — only an extension's own
     Decided: capability check (all six `mdagile.jump.*` commands must be advertised) instead of a version table; the server version is logged to the output channel.
 
 - [ ] custom commands (the actual reason for a real extension)
-  - [ ] `contributes.commands` entries for the six `mdagile.jump.*` actions (see `doc/usage/lsp_task_navigation.md`)
-  - [ ] command implementations: `vscode.commands.registerCommand` → `client.sendRequest("workspace/executeCommand", { command, arguments })`, passing current document URI (+ cursor line for `next*`/`previous*`)
+  - [x] `contributes.commands` entries for the six `mdagile.jump.*` actions (see `doc/usage/lsp_task_navigation.md`)
+  - [x] command implementations: `vscode.commands.registerCommand` → `client.sendRequest("workspace/executeCommand", { command, arguments })`, passing current document URI (+ cursor line for `next*`/`previous*`)
   - [ ] verify the server's `window/showDocument` jump end-to-end in VS Code (cursor line, reveal, focus); when there is no target the server returns `false` — show an information message (e.g. "no open task found") instead of failing silently
-  - [ ] guard the commands with `when: resourceFilename =~ /\.agile\.md$/` for palette visibility and keybindings
-  - [ ] `contributes.keybindings`: sensible defaults for the jump commands, checked for collisions with built-ins and common extensions (prefer a chord prefix); document them, allow user override as usual via `keybindings.json`
+    Implemented: the extension shows an information message when the server returns `false`. Still open: verify the jump manually in VS Code (F5 dev host) — not checked yet.
+  - [x] guard the commands with `when: resourceFilename =~ /\.agile\.md$/` for palette visibility and keybindings
+    Done with the context key `mdagile.isTaskFile` (palette `when` and keybindings) instead of a filename regex.
+  - [x] `contributes.keybindings`: sensible defaults for the jump commands, checked for collisions with built-ins and common extensions (prefer a chord prefix); document them, allow user override as usual via `keybindings.json`
+    Chords `Ctrl+Alt+M` + `H`/`N`/`P` (+`Shift` for the "my" variants); checked against the Windows/Linux default keybindings only, not macOS or other extensions.
   - [ ] confirm standard `textDocument/declaration`/`implementation` (`Shift+F12`/`Ctrl+F12`) keep working out of the box (no extra wiring needed, just don't break them)
+    Not verified yet: manual check in the VS Code dev host.
   - [ ] optional, later: status-bar item / CodeLens for "next task"
 
 - [ ] testing & CI

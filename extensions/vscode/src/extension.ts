@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { ClientManager } from "./clients";
+import { registerJumpCommands } from "./jump";
 
 const TASK_FILE = /\.agile\.md$/;
 
@@ -46,6 +47,7 @@ export async function activate(
         await restart();
       }
     }),
+    ...registerJumpCommands(clients, output),
     vscode.commands.registerCommand("mdagile.restartServer", restart),
     vscode.commands.registerCommand("mdagile.showServerLog", () =>
       output.show(true),
