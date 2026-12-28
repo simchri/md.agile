@@ -12,8 +12,9 @@ use crate::trust::{FingerprintError, ScriptPathError, TrustStore, fingerprint};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::io::{Read, Write};
-use std::path::Path;
-use std::process::{Command, Stdio};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
@@ -119,6 +120,65 @@ fn capture(mut stream: impl Read + Send + 'static, max: usize) -> mpsc::Receiver
     rx
 }
 
+/// A private, executable copy of the approved script bytes, removed on drop.
+struct ExecutableCopy(PathBuf);
+
+impl ExecutableCopy {
+    fn create(content: &[u8]) -> std::io::Result<Self> {
+        use std::os::unix::fs::OpenOptionsExt;
+        static COUNTER: AtomicU64 = AtomicU64::new(0);
+        let name = format!(
+            "mdagile-script-{}-{}",
+            std::process::id(),
+            COUNTER.fetch_add(1, Ordering::Relaxed)
+        );
+        let path = std::env::temp_dir().join(name);
+        // `create_new` refuses to follow a pre-planted file or symlink.
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o700)
+            .open(&path)?;
+        let copy = ExecutableCopy(path);
+        file.write_all(content)?;
+        Ok(copy)
+    }
+
+    fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for ExecutableCopy {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
+/// Spawning a freshly written file can fail with ETXTBSY if another thread
+/// forked while our write handle was still open; that clears within moments.
+fn spawn_retrying_busy(executable: &Path, root: &Path) -> Result<Child, RunError> {
+    const ETXTBSY: i32 = 26;
+    let mut attempts = 0;
+    loop {
+        let spawned = Command::new(executable)
+            .env_clear()
+            .env("PATH", "/usr/local/bin:/usr/bin:/bin")
+            .current_dir(root)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn();
+        match spawned {
+            Err(e) if e.raw_os_error() == Some(ETXTBSY) && attempts < 20 => {
+                attempts += 1;
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            other => return other.map_err(RunError::Io),
+        }
+    }
+}
+
 pub fn run_script(
     root: &Path,
     script: &str,
@@ -126,23 +186,17 @@ pub fn run_script(
     store: &TrustStore,
     limits: &Limits,
 ) -> Result<ScriptOutput, RunError> {
-    let (path, hash) = fingerprint(root, script).map_err(|e| match e {
+    let fp = fingerprint(root, script).map_err(|e| match e {
         FingerprintError::Path(e) => RunError::Path(e),
         FingerprintError::Read(e) => RunError::Io(e),
     })?;
-    if !store.is_trusted(script, &hash) {
+    if !store.is_trusted(script, &fp.sha256) {
         return Err(RunError::Untrusted);
     }
 
-    let mut child = Command::new(&path)
-        .env_clear()
-        .env("PATH", "/usr/local/bin:/usr/bin:/bin")
-        .current_dir(root)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(RunError::Io)?;
+    // Execute the bytes that were hashed, not whatever the path holds now.
+    let executable = ExecutableCopy::create(&fp.content).map_err(RunError::Io)?;
+    let mut child = spawn_retrying_busy(executable.path(), root)?;
 
     let payload = serde_json::to_vec(input).expect("script input is always serializable");
     let mut stdin = child.stdin.take().expect("stdin was piped");

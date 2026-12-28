@@ -150,10 +150,24 @@ fn fingerprint_returns_the_resolved_path_and_content_hash() {
     let script_content = "abc";
     fs::write(dir.path().join("validate.sh"), script_content).unwrap();
 
-    let (path, hash) = fingerprint(dir.path(), "validate.sh").unwrap();
+    let fp = fingerprint(dir.path(), "validate.sh").unwrap();
 
-    assert_eq!(path, dir.path().join("validate.sh").canonicalize().unwrap());
-    assert_eq!(hash, sha256_hex(b"abc"));
+    assert_eq!(
+        fp.path,
+        dir.path().join("validate.sh").canonicalize().unwrap()
+    );
+    assert_eq!(fp.sha256, sha256_hex(b"abc"));
+}
+
+#[test]
+fn fingerprint_returns_the_exact_bytes_it_hashed() {
+    let dir = tempdir().unwrap();
+    fs::write(dir.path().join("validate.sh"), "abc").unwrap();
+
+    let fp = fingerprint(dir.path(), "validate.sh").unwrap();
+
+    assert_eq!(fp.content, b"abc");
+    assert_eq!(sha256_hex(&fp.content), fp.sha256);
 }
 
 #[test]

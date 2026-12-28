@@ -150,12 +150,27 @@ impl std::fmt::Display for FingerprintError {
     }
 }
 
-/// Resolves `script` inside `root` and returns the file path together with
-/// the sha256 of its content -- the identity the trust store approves.
-pub fn fingerprint(root: &Path, script: &str) -> Result<(PathBuf, String), FingerprintError> {
+/// A resolved script together with the exact bytes that were hashed. Callers
+/// that execute the script must run `content`, not re-read `path`, so that
+/// what runs is what was approved.
+#[derive(Debug)]
+pub struct ScriptFingerprint {
+    pub path: PathBuf,
+    pub content: Vec<u8>,
+    /// sha256 of `content` -- the identity the trust store approves.
+    pub sha256: String,
+}
+
+/// Resolves `script` inside `root`, reads it once and hashes what was read.
+pub fn fingerprint(root: &Path, script: &str) -> Result<ScriptFingerprint, FingerprintError> {
     let path = resolve_script(root, script).map_err(FingerprintError::Path)?;
     let content = std::fs::read(&path).map_err(FingerprintError::Read)?;
-    Ok((path, sha256_hex(&content)))
+    let sha256 = sha256_hex(&content);
+    Ok(ScriptFingerprint {
+        path,
+        content,
+        sha256,
+    })
 }
 
 /// The current user's trust store location, from the process environment.

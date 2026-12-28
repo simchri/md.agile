@@ -1119,7 +1119,7 @@ users don't have to think about it. Design plan: see
     - [ ] runner: on timeout also kill the script's child processes (own process group), not just the direct child
       form_script/mod.rs: a timeout kills only the direct child, so a script that starts its own subprocess leaves that process running.
       Fix: run the script in its own process group and kill the group.
-    - [ ] runner: close the gap between hashing and executing the script (execute exactly the bytes that were hashed)
+    - [x] runner: close the gap between hashing and executing the script (execute exactly the bytes that were hashed)
       form_script/mod.rs: the script is hashed and then executed as two separate steps.
       Already noted as a known gap in the plan, but real if the file is writable by others.
       Ties in with the `trust::fingerprint` refactoring below.

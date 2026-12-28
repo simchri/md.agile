@@ -57,10 +57,12 @@ pub fn run_with(
     let mut store = TrustStore::load(options.store_path).map_err(|e| e.to_string())?;
     let mut pending = Vec::new();
     for script in &scripts {
-        let (_, hash) = fingerprint(root, script).map_err(|e| match e {
-            FingerprintError::Path(e) => format!("invalid validation script '{script}': {e}"),
-            FingerprintError::Read(e) => format!("cannot read script '{script}': {e}"),
-        })?;
+        let hash = fingerprint(root, script)
+            .map(|fp| fp.sha256)
+            .map_err(|e| match e {
+                FingerprintError::Path(e) => format!("invalid validation script '{script}': {e}"),
+                FingerprintError::Read(e) => format!("cannot read script '{script}': {e}"),
+            })?;
         if store.is_trusted(script, &hash) {
             writeln!(out, "already trusted: {script}").map_err(|e| e.to_string())?;
         } else {

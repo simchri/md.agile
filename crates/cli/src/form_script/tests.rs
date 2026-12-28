@@ -269,3 +269,28 @@ echo \"{\\\"valid\\\": false, \\\"errors\\\": [{\\\"message\\\": \\\"$(pwd)\\\"}
     let expected = dir.path().canonicalize().unwrap();
     assert_eq!(output.errors[0].message, expected.to_str().unwrap());
 }
+
+#[test]
+fn the_script_runs_from_a_private_copy_that_is_removed_afterwards() {
+    let script_content = "\
+#!/bin/sh
+printf '{\"valid\": false, \"errors\": [{\"message\": \"%s\"}]}' \"$0\"
+";
+    let (dir, store) = project_with_script(script_content);
+
+    let output = run_script(
+        dir.path(),
+        "validate.sh",
+        &input(),
+        &store,
+        &Limits::default(),
+    )
+    .unwrap();
+
+    let executed = std::path::PathBuf::from(&output.errors[0].message);
+    assert_ne!(
+        executed,
+        dir.path().join("validate.sh").canonicalize().unwrap()
+    );
+    assert!(!executed.exists());
+}
