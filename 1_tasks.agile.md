@@ -1184,6 +1184,7 @@ VS Code commands/keybindings — only an extension's own
   - [ ] `package.json`: name, activationEvents (`onLanguage:mdagile`), `engines.vscode`
   - [ ] minimal `extension.ts` using `vscode-languageclient` to spawn `agilels` and start the client
   - [ ] build the extension inside the `devenv` container like everything else (Node toolchain in `docker/Dockerfile`), with a `make` target (e.g. `make test-vscode`)
+    Use a separate container, use a more appropriate base image directly. add a new service in the docker-compose file. Tie the complete build process together only on make-level.
   - [ ] lint/format/typecheck (`tsc --noEmit`, eslint) as part of the build
   - [ ] bundle with `esbuild` so `vscode-languageclient` is included and the `.vsix` stays small; add `.vscodeignore`
 
