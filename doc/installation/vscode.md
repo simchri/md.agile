@@ -27,20 +27,21 @@ for what each action does.
 
 ### Default keybindings
 
-All are chords starting with `Ctrl+Alt+M` (for mdagile) and only active while
-an `*.agile.md` file has editor focus (`when: mdagile.isTaskFile &&
-editorTextFocus`). The prefix does not collide with any VS Code default
-binding on Windows/Linux (macOS and other extensions are not checked). Override them as usual in
+They mirror the author's Neovim mapping (`<leader>gt{o,m,n,p,N,P}` and
+`<C-A-j>`/`<C-A-k>`), with `Ctrl+Alt` standing in for the leader key. They are
+only active while an `*.agile.md` file has editor focus (`when:
+mdagile.isTaskFile && editorTextFocus`). Collisions with VS Code defaults
+(Windows/Linux) and other extensions are not checked. Override them as usual in
 `keybindings.json`.
 
 | Keys | Command |
 |---|---|
-| `Ctrl+Alt+M H` | `mdagile.jump.highestPriorityOpen` |
-| `Ctrl+Alt+M Shift+H` | `mdagile.jump.highestPriorityMy` |
-| `Ctrl+Alt+M N` | `mdagile.jump.nextOpen` |
-| `Ctrl+Alt+M P` | `mdagile.jump.previousOpen` |
-| `Ctrl+Alt+M Shift+N` | `mdagile.jump.nextMy` |
-| `Ctrl+Alt+M Shift+P` | `mdagile.jump.previousMy` |
+| `Ctrl+Alt+G T O` | `mdagile.jump.highestPriorityOpen` |
+| `Ctrl+Alt+G T M` | `mdagile.jump.highestPriorityMy` |
+| `Ctrl+Alt+G T N` | `mdagile.jump.nextOpen` |
+| `Ctrl+Alt+G T P` | `mdagile.jump.previousOpen` |
+| `Ctrl+Alt+G T Shift+N` or `Ctrl+Alt+J` | `mdagile.jump.nextMy` |
+| `Ctrl+Alt+G T Shift+P` or `Ctrl+Alt+K` | `mdagile.jump.previousMy` |
 
 ## Workspace trust
 

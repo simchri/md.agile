@@ -118,32 +118,42 @@
     "keybindings": [
       {
         "command": "mdagile.jump.highestPriorityOpen",
-        "key": "ctrl+alt+m h",
+        "key": "ctrl+alt+g t o",
         "when": "mdagile.isTaskFile && editorTextFocus"
       },
       {
         "command": "mdagile.jump.highestPriorityMy",
-        "key": "ctrl+alt+m shift+h",
+        "key": "ctrl+alt+g t m",
         "when": "mdagile.isTaskFile && editorTextFocus"
       },
       {
         "command": "mdagile.jump.nextOpen",
-        "key": "ctrl+alt+m n",
+        "key": "ctrl+alt+g t n",
         "when": "mdagile.isTaskFile && editorTextFocus"
       },
       {
         "command": "mdagile.jump.previousOpen",
-        "key": "ctrl+alt+m p",
+        "key": "ctrl+alt+g t p",
         "when": "mdagile.isTaskFile && editorTextFocus"
       },
       {
         "command": "mdagile.jump.nextMy",
-        "key": "ctrl+alt+m shift+n",
+        "key": "ctrl+alt+g t shift+n",
         "when": "mdagile.isTaskFile && editorTextFocus"
       },
       {
         "command": "mdagile.jump.previousMy",
-        "key": "ctrl+alt+m shift+p",
+        "key": "ctrl+alt+g t shift+p",
+        "when": "mdagile.isTaskFile && editorTextFocus"
+      },
+      {
+        "command": "mdagile.jump.nextMy",
+        "key": "ctrl+alt+j",
+        "when": "mdagile.isTaskFile && editorTextFocus"
+      },
+      {
+        "command": "mdagile.jump.previousMy",
+        "key": "ctrl+alt+k",
         "when": "mdagile.isTaskFile && editorTextFocus"
       }
     ]

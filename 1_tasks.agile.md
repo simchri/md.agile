@@ -1230,7 +1230,7 @@ VS Code commands/keybindings — only an extension's own
   - [x] guard the commands with `when: resourceFilename =~ /\.agile\.md$/` for palette visibility and keybindings
     Done with the context key `mdagile.isTaskFile` (palette `when` and keybindings) instead of a filename regex.
   - [x] `contributes.keybindings`: sensible defaults for the jump commands, checked for collisions with built-ins and common extensions (prefer a chord prefix); document them, allow user override as usual via `keybindings.json`
-    Chords `Ctrl+Alt+M` + `H`/`N`/`P` (+`Shift` for the "my" variants); checked against the Windows/Linux default keybindings only, not macOS or other extensions.
+    Mirrors the Neovim config: chords `Ctrl+Alt+G T` + `O`/`M`/`N`/`P` (+`Shift`), plus `Ctrl+Alt+J`/`K` for next/previous (mine); not checked for collisions.
   - [ ] confirm standard `textDocument/declaration`/`implementation` (`Shift+F12`/`Ctrl+F12`) keep working out of the box (no extra wiring needed, just don't break them)
     Not verified yet: manual check in the VS Code dev host.
   - [ ] optional, later: status-bar item / CodeLens for "next task"
