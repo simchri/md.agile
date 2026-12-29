@@ -1267,33 +1267,26 @@ VS Code commands/keybindings — only an extension's own
 #MILESTONE: VSCode support
 
 
-## GitHub Releases and binary publishing
-
-- [ ] publish Linux x86_64 release packages and VS Code extension
-  Publish Debian and RPM packages as direct GitHub Release assets (no apt/RPM repositories), plus the standalone `.vsix`. Include `mdagile-cli`, `mdagile-lsp`, `mdagile-gui`, and `mdagile-autogit` packages; keep the VS Code extension as a plain `.vsix`, not a Debian/RPM package.
-  - [ ] choose and implement a binary build baseline that runs across Debian 12/13, Ubuntu 22.04/24.04, Rocky Linux 9/10, and Fedora 43
-    Verify the CLI, LSP, and GUI binaries run in every supported distro container before packaging.
-  - [ ] correct Linux package metadata
-    Report the repository's MIT license and a real maintainer identity; remove the placeholder `noreply@example.invalid` address.
-  - [ ] install and smoke-test autogit from both Debian and RPM packages
-    Ensure the normal install and uninstall paths include autogit for both package families.
-  - [ ] generate SHA-256 checksums for every published package, `.vsix`, and installer asset
-    Verify each release asset against the published `SHA256SUMS`.
+## Local release preparation (no GitHub Actions changes required)
 
 - [ ] add opt-in compatibility testing for supported Linux releases
   Create dedicated test containers for Debian 12/13, Ubuntu 22.04/24.04, Rocky Linux 9/10, and Fedora 43. Run the full unit, integration, and package-install smoke tests in each.
   - [ ] add `make test-compat-targets`, separate from the default full-suite `make test` target
     Verify the target runs the full suite and install smoke tests for every supported container, and is not pulled into the daily default test target.
 
-- [ ] automate stable GitHub Releases from version tags
-  Use the workspace version as the source of truth; the first release is `1.0.0`. Publish automatically for stable `vX.Y.Z` tags only, and reject tags that do not match the workspace version. Generate release notes with GitHub; do not create draft releases or support prerelease tags.
-  - [ ] gate publication on `make test`, `make smoketest-install`, and `make test-compat-targets`
-    Verify a failed check or version mismatch prevents publication.
-  - [ ] attach all Debian/RPM packages, the standalone `.vsix`, `install.sh`, and `SHA256SUMS`
-    Verify a successful test tag produces a public release with the expected versioned assets and generated notes.
+- [ ] prepare Linux x86_64 release packages and the VS Code extension locally
+  Produce Debian and RPM packages for direct downloads (no apt/RPM repositories), plus the standalone `.vsix`. Include `mdagile-cli`, `mdagile-lsp`, `mdagile-gui`, and `mdagile-autogit`; keep the extension as a plain `.vsix`, not a Debian/RPM package.
+  - [ ] choose and implement a binary build baseline that runs across Debian 12/13, Ubuntu 22.04/24.04, Rocky Linux 9/10, and Fedora 43
+    Verify the CLI, LSP, and GUI binaries run in every supported distro container before packaging.
+  - [ ] correct Linux package metadata
+    Report the repository's MIT license and a real maintainer identity; remove the placeholder `noreply@example.invalid` address.
+  - [ ] install and smoke-test autogit from both Debian and RPM packages
+    Ensure the normal install and uninstall paths include autogit for both package families.
+  - [ ] generate SHA-256 checksums for every package, `.vsix`, and installer asset
+    Verify each locally built asset against `SHA256SUMS`.
 
-- [ ] create an interactive Linux release installer
-  Publish `install.sh` as a release asset. Install the latest stable version by default, with an exact-version option. Require an interactive terminal and a non-root user; use `sudo` only for package-manager operations. Always install CLI and LSP, then prompt (default No) for GUI and autogit. If `code` is on `PATH`, also prompt to install the standalone `.vsix` into the current user's VS Code profile.
+- [ ] create and test the interactive Linux release installer
+  Implement `install.sh` locally before wiring it into publishing. Install the latest stable version by default, with an exact-version option. Require an interactive terminal and a non-root user; use `sudo` only for package-manager operations. Always install CLI and LSP, then prompt (default No) for GUI and autogit. If `code` is on `PATH`, also prompt to install the standalone `.vsix` into the current user's VS Code profile.
   - [ ] detect supported Debian/RPM systems and verify downloaded assets against `SHA256SUMS` before installation
     Verify the script selects the correct package family, rejects unsupported systems or invalid checksums, and does not change the system when no terminal is available.
   - [ ] test installer prompts, version selection, and package installation on every compatibility target
@@ -1301,8 +1294,17 @@ VS Code commands/keybindings — only an extension's own
 
 - [ ] document GitHub Release installation and updates
   Explain direct `.deb`/`.rpm` downloads, the interactive installer, manual package-manager updates (no repositories), the standalone VS Code `.vsix` and its `agilels` dependency, and the supported distro matrix.
-  - [ ] verify documented commands and asset names against a published release
-    Test the Debian, RPM, pinned-version, and VS Code install instructions from a clean environment.
+  - [ ] verify documented commands and asset names against locally built packages and the installer
+    Test the Debian, RPM, pinned-version, and VS Code install instructions in the compatibility containers.
+
+## GitHub Actions publishing (last)
+
+- [ ] automate stable GitHub Releases from version tags
+  Use the workspace version as the source of truth; the first release is `1.0.0`. Publish automatically for stable `vX.Y.Z` tags only, and reject tags that do not match the workspace version. Generate release notes with GitHub; do not create draft releases or support prerelease tags.
+  - [ ] gate publication on `make test`, `make smoketest-install`, and `make test-compat-targets`
+    Verify a failed check or version mismatch prevents publication.
+  - [ ] build and attach the Debian/RPM packages, standalone `.vsix`, `install.sh`, and `SHA256SUMS`
+    Verify a successful test tag produces a public release with the expected versioned assets and generated notes.
 
 #MILESTONE: Easy installation
 
