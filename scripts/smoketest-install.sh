@@ -11,12 +11,15 @@
 # exactly what users actually run, and stays in sync with install.sh
 # automatically instead of needing separate maintenance.
 #
-# Usage: smoketest-install.sh <packaging-system> <version>
+# Usage: smoketest-install.sh <packaging-system> <version> [image]
 #   packaging-system: debian | rpm
+#   image: container image to test in (default: a recent debian/fedora)
 set -euo pipefail
 
 PACKAGING_SYSTEM="${1:?usage: smoketest-install.sh <packaging-system> <version>}"
 VERSION="${2:?usage: smoketest-install.sh <packaging-system> <version>}"
+
+IMAGE_OVERRIDE="${3:-}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -41,6 +44,8 @@ case "$PACKAGING_SYSTEM" in
     exit 1
     ;;
 esac
+
+IMAGE="${IMAGE_OVERRIDE:-$IMAGE}"
 
 echo "=== smoketest-install: $PACKAGING_SYSTEM ($IMAGE) ==="
 

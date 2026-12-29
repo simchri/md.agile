@@ -11,6 +11,7 @@
 #   make smoketest-install - install the built packages into disposable containers and sanity-check them
 #   make test           - run test-mdagile, test-autogit, test-vscode and test-vscode-integration
 #   make test-mdagile   - run the full cargo test suite
+#   make test-compat-targets - opt-in: run the test binaries + package smoke tests on every supported distro (not part of `make test`)
 #   make test-autogit   - run the autogit bats suite
 #   make test-vscode    - typecheck, lint, format-check and build the VS Code extension
 #   make test-vscode-integration - run the VS Code extension's integration tests (real VS Code, headless) against a freshly built agilels
@@ -43,7 +44,7 @@ COMPOSE_RUN := docker compose run --rm -T $(COMPOSE_SERVICE) -c
 
 VERSION := $(shell sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 
-.PHONY: help toolchain build-release test test-mdagile test-autogit test-vscode test-vscode-integration build-vscode package package-vscode package-all clean-package detect-packaging-system install smoketest-install \
+.PHONY: help toolchain build-release test test-mdagile test-autogit test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all clean-package detect-packaging-system install smoketest-install \
         update-docker-image update-debs update-cargo-tools update-vscode-version update-containers \
         update-cargo-deps update-npm-deps update-all
 
@@ -78,6 +79,18 @@ test-mdagile: toolchain
 ## Run the autogit bats suite.
 test-autogit: toolchain
 	$(COMPOSE_RUN) "bats autogit/tests"
+
+COMPAT_TARGETS := debian-12 debian-13 ubuntu-22.04 ubuntu-24.04 rocky-9 rocky-10 fedora-43
+
+## Opt-in, slow: run the cargo test binaries and the package install smoke test in a container per supported distro (docker/compat/*.Dockerfile). Not part of `make test`.
+test-compat-targets: toolchain package
+	$(COMPOSE_RUN) "scripts/build-compat-tests.sh"
+	@failed=""; \
+	for t in $(COMPAT_TARGETS); do \
+		scripts/test-compat.sh $$t $(VERSION) || failed="$$failed $$t"; \
+	done; \
+	if [ -n "$$failed" ]; then echo "test-compat-targets FAILED on:$$failed"; exit 1; fi; \
+	echo "test-compat-targets: all targets passed"
 
 ## Typecheck, lint, format-check and build the VS Code extension (extensions/vscode).
 test-vscode:
