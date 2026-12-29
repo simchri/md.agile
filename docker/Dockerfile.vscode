@@ -1,7 +1,7 @@
 # Node toolchain for the VS Code extension (extensions/vscode), plus what the
 # integration tests need to run a real VS Code (Electron) headless: Xvfb and
 # the shared libraries Electron links against.
-# Based on trixie (same glibc as the Rust dev image), so an `agilels` built
+# Based on trixie (newer glibc than the Ubuntu 22.04 dev image), so an `agilels` built
 # there runs in this container. Referenced by digest (static, same version
 # every time). The apt packages are pinned to exact versions as well; if a
 # version disappears from the Debian mirror, bump the pins (check with

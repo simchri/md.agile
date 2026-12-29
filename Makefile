@@ -42,14 +42,9 @@ export UID USER
 # which resets PATH and drops the image's /usr/local/cargo/bin entry.
 COMPOSE_RUN := docker compose run --rm -T $(COMPOSE_SERVICE) -c
 
-# Release artifacts are built in a separate Ubuntu 22.04 based service (oldest
-# supported glibc; see docker/Dockerfile.release), into target-release/.
-RELEASE_SERVICE := release-build-container
-RELEASE_RUN := docker compose run --rm -T $(RELEASE_SERVICE) -c
-
 VERSION := $(shell sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 
-.PHONY: help toolchain build-release release-toolchain test test-mdagile test-autogit test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all clean-package detect-packaging-system install smoketest-install \
+.PHONY: help toolchain build-release test test-mdagile test-autogit test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all clean-package detect-packaging-system install smoketest-install \
         update-docker-image update-debs update-cargo-tools update-vscode-version update-containers \
         update-cargo-deps update-npm-deps update-all
 
@@ -64,13 +59,9 @@ help:
 toolchain:
 	docker compose build $(COMPOSE_SERVICE)
 
-## Build the Ubuntu 22.04 based release image (glibc baseline for release binaries).
-release-toolchain:
-	docker compose build $(RELEASE_SERVICE)
-
 ## Release-build the cli+lsp binaries (cargo) and the gui web bundle (dx bundle).
-build-release: release-toolchain
-	$(RELEASE_RUN) "set -euo pipefail && \
+build-release: toolchain
+	$(COMPOSE_RUN) "set -euo pipefail && \
 		cargo build --release -p mdagile && \
 		cd crates/gui && dx bundle --release --platform web"
 
@@ -92,8 +83,8 @@ test-autogit: toolchain
 COMPAT_TARGETS := debian-12 debian-13 ubuntu-22.04 ubuntu-24.04 rocky-10 fedora-43
 
 ## Opt-in, slow: run the cargo test binaries and the package install smoke test in a container per supported distro (docker/compat/*.Dockerfile). Not part of `make test`.
-test-compat-targets: release-toolchain package
-	$(RELEASE_RUN) "scripts/build-compat-tests.sh"
+test-compat-targets: toolchain package
+	$(COMPOSE_RUN) "scripts/build-compat-tests.sh"
 	@failed=""; \
 	for t in $(COMPAT_TARGETS); do \
 		scripts/test-compat.sh $$t $(VERSION) || failed="$$failed $$t"; \
@@ -119,7 +110,7 @@ build-vscode:
 
 ## Assemble mdagile-cli, mdagile-lsp, mdagile-gui .deb/.rpm and mdagile-autogit .deb packages into dist/.
 package: build-release
-	$(RELEASE_RUN) "set -euo pipefail && \
+	$(COMPOSE_RUN) "set -euo pipefail && \
 		scripts/package-deb.sh $(VERSION) && \
 		scripts/package-rpm.sh $(VERSION) && \
 		scripts/package-autogit-deb.sh $(VERSION)"
@@ -156,15 +147,15 @@ smoketest-install: package
 # Each target rewrites one kind of pin (Dockerfiles, .vscode-test.mjs, lock
 # files); review the diff and run `make test` afterwards.
 
-## Pin the Rust, Node and Ubuntu base image digests in docker/Dockerfile, Dockerfile.vscode and Dockerfile.release (and sync the release image's Rust nightly).
+## Pin the Ubuntu and Node base image digests in docker/Dockerfile and Dockerfile.vscode, and bump the Rust nightly pinned in docker/Dockerfile.
 update-docker-image:
 	bash scripts/update/docker_image.bash
 
-## Pin apt package versions in docker/Dockerfile, Dockerfile.vscode and Dockerfile.release.
+## Pin apt package versions in docker/Dockerfile and docker/Dockerfile.vscode.
 update-debs:
 	bash scripts/update/debs.bash
 
-## Update pinned cargo tool versions (cargo-binstall, dioxus-cli) in docker/Dockerfile and Dockerfile.release.
+## Update pinned cargo tool versions (cargo-binstall, dioxus-cli) in docker/Dockerfile.
 update-cargo-tools:
 	bash scripts/update/cargo_tools.bash
 
@@ -172,9 +163,9 @@ update-cargo-tools:
 update-vscode-version:
 	bash scripts/update/vscode_version.bash
 
-## Rebuild the dev, release and VS Code docker images.
+## Rebuild the dev and VS Code docker images.
 update-containers:
-	docker compose build $(COMPOSE_SERVICE) $(RELEASE_SERVICE) vscode-container
+	docker compose build $(COMPOSE_SERVICE) vscode-container
 
 ## Run cargo update to refresh Cargo.lock.
 update-cargo-deps:

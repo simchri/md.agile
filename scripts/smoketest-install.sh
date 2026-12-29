@@ -25,10 +25,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 case "$PACKAGING_SYSTEM" in
   debian)
-    # Must match (or be newer than) the glibc of the dev/build image
-    # (rustlang/rust "trixie" base, i.e. Debian 13) — an older base like
-    # bookworm (Debian 12) has an older glibc than the binaries were linked
-    # against, and fails with "GLIBC_2.39' not found".
+    # Default image only; the binaries are built on Ubuntu 22.04 (glibc 2.35),
+    # so any supported distro works (see `make test-compat-targets`).
     IMAGE="debian:trixie-slim"
     # install.sh shells out to the real `sudo`, so it needs to exist in the
     # container; running it as root is passwordless (no PAM prompt), so this

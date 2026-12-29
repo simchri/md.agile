@@ -38,34 +38,6 @@ services:
          source: cargo-registry-cache
          target: /usr/local/cargo/registry
 
-  # Release build service: same mounts as build-container, but based on
-  # Ubuntu 22.04 (oldest supported glibc) so release binaries run on every
-  # supported distro. Release artifacts go to target-release/ so they never mix
-  # with the dev image's (newer-glibc) build cache in target/.
-  release-build-container:
-    build:
-      context: ./
-      dockerfile: ./docker/Dockerfile.release
-      args:
-        USER: ${USER:?error}
-        UID: ${UID:?error}
-    image: mdagile-release-env
-    user: "${UID:?error}:${UID:?error}"
-    working_dir: ${PWD:?error}
-    environment:
-      - USER=${USER}
-      - CARGO_TARGET_DIR=${PWD:?error}/target-release
-    volumes:
-      - type: bind
-        source: .
-        target: ${PWD:?error}
-        read_only: false
-        bind:
-          create_host_path: false
-      - type: volume
-        source: release-cargo-registry-cache
-        target: /usr/local/cargo/registry
-
   # Interactive developer shell (used via the `devenv` wrapper), with GPU
   # passthrough, GUI forwarding, host SSH/git identity and
   # sudo-via-host-password. Not used by the Makefile.
@@ -251,7 +223,6 @@ services:
 
 volumes:
   cargo-registry-cache:
-  release-cargo-registry-cache:
 
 # (1) Allow forwarding of GUIs to host display. Allows to execute graphical applications in the container and see the GUI as if run on the host.
 # This involves making the X11 server of the host available to the container by mounting the .X11-unix file and setting DISPLAY env variable.

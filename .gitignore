@@ -12,4 +12,3 @@ sample-plot-repo/
 sample_dir_*/
 /dist
 *-plot.html
-/target-release

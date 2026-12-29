@@ -1278,7 +1278,7 @@ VS Code commands/keybindings — only an extension's own
   Produce Debian and RPM packages for direct downloads (no apt/RPM repositories), plus the standalone `.vsix`. Include `mdagile-cli`, `mdagile-lsp`, `mdagile-gui`, and `mdagile-autogit`; keep the extension as a plain `.vsix`, not a Debian/RPM package.
   - [x] choose and implement a binary build baseline that runs across Debian 12/13, Ubuntu 22.04/24.04, Rocky Linux 10, and Fedora 43
     Verify the CLI, LSP, and GUI binaries run in every supported distro container before packaging.
-    Decision: release artifacts are built in an Ubuntu 22.04 container (glibc 2.35, `docker/Dockerfile.release`, service `release-build-container`, output in `target-release/`); Rocky 9 dropped from the supported matrix.
+    Decision: release artifacts are built in an Ubuntu 22.04 container (glibc 2.35); this is now the single dev and release image (`docker/Dockerfile`); Rocky 9 dropped from the supported matrix.
   - [ ] correct Linux package metadata
     Report the repository's MIT license and a real maintainer identity; remove the placeholder `noreply@example.invalid` address.
   - [ ] install and smoke-test autogit from both Debian and RPM packages

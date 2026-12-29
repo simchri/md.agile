@@ -16,7 +16,7 @@ VERSION="${2:?usage: test-compat.sh <target> <version>}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DOCKERFILE="$ROOT/docker/compat/$TARGET.Dockerfile"
-TEST_LIST="$ROOT/target-release/compat-tests.txt"
+TEST_LIST="$ROOT/target/compat-tests.txt"
 IMAGE="mdagile-compat-$TARGET"
 
 [ -f "$DOCKERFILE" ] || { echo "error: no such target '$TARGET' ($DOCKERFILE)" >&2; exit 1; }

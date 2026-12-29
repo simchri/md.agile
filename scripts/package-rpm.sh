@@ -24,8 +24,7 @@ fi
 DIST_DIR="dist"
 TOPDIR="$ROOT/$DIST_DIR/rpmbuild"
 
-# CARGO_TARGET_DIR may be absolute; keep it relative to the repo root.
-TARGET_DIR="$(realpath -m --relative-to="$ROOT" "${CARGO_TARGET_DIR:-$ROOT/target}")"
+TARGET_DIR="target"
 CLI_BIN="$TARGET_DIR/release/agile"
 LSP_BIN="$TARGET_DIR/release/agilels"
 GUI_WEB_DIR="$TARGET_DIR/dx/mdagile-gui/release/web"

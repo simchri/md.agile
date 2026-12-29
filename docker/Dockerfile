@@ -1,60 +1,58 @@
-# FROM rustlang/rust:nightly-trixie-slim
-# ref by digest (static, ensure always get the same version)
-FROM rustlang/rust@sha256:fb3c339182a7f4cf4af2ea8e0c6659141c66f4438e95a2f3bde11f74e08e8732
+# Dev and release build image. Deliberately based on Ubuntu 22.04 (glibc 2.35,
+# the oldest glibc among the supported distros): binaries link against the
+# glibc they are built on and only run on systems with the same or newer glibc.
+# Everything (dev, tests, release artifacts) is built here, so what we test is
+# what we ship.
+FROM ubuntu@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f
 
 ARG USER
 ARG UID
 
-RUN mkdir /home/${USER}
-RUN chown -R ${UID} /home/${USER}
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install --yes --no-install-recommends \
+      bash=5.1-6ubuntu1.1 \
+      build-essential=12.9ubuntu3 \
+      ca-certificates=20261130ubuntu0.22.04.1 \
+      curl=7.81.0-1ubuntu1.33 \
+      dpkg-dev=1.21.1ubuntu2.7 \
+      file=1:5.41-3ubuntu0.1 \
+      git=1:2.34.1-1ubuntu1.20 \
+      libcanberra-gtk3-module=0.30-10ubuntu1.22.04.1 \
+      libayatana-appindicator3-dev=0.5.90-7ubuntu2 \
+      libglib2.0-dev=2.72.4-0ubuntu2.11 \
+      librsvg2-dev=2.52.5+dfsg-3ubuntu0.2 \
+      libsqlite3-dev=3.37.2-2ubuntu0.13 \
+      libssl-dev=3.0.2-0ubuntu1.31 \
+      libwebkit2gtk-4.1-dev=2.50.4-0ubuntu0.22.04.1 \
+      libxdo-dev=1:3.20160805.1-4 \
+      make=4.3-4.1build1 \
+      pkg-config=0.29.2-1ubuntu3 \
+      rpm=4.17.0+dfsg1-4build1 \
+      sudo=1.9.9-1ubuntu2.9 \
+      wget=1.21.2-2ubuntu1.6 \
+ && rm -rf /var/lib/apt/lists/*
 
-# Pinned to 1.18.1 (not the newer 1.24.0): 1.19.0+ bundles a Cargo.lock that
-# pins cargo-platform@0.3.3 (requires rustc 1.91) and vergen@10.0.3 (requires
-# rustc 1.96.0), both newer than this image's pinned rustc 1.90.0-nightly.
-# 1.18.1 is the latest release still locked to cargo-platform@0.3.2/vergen@9.1.0
-# (rustc 1.88 each), which this toolchain satisfies. Bump this together with
-# the FROM digest above if the base image's rustc is ever upgraded.
+# bats-core: Ubuntu 22.04's apt version (1.2.1) lacks BATS_TEST_TMPDIR (needs >= 1.4).
+RUN curl -fsSL https://github.com/bats-core/bats-core/archive/refs/tags/v1.11.1.tar.gz | tar -xz -C /tmp \
+ && /tmp/bats-core-1.11.1/install.sh /usr/local \
+ && rm -rf /tmp/bats-core-1.11.1
+
+# Pinned nightly (bumped by scripts/update/docker_image.bash).
+ENV RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo
+ENV PATH="/usr/local/cargo/bin:${PATH}"
+RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --component rustfmt --component rust-analyzer --default-toolchain nightly-2026-12-28
+
 RUN cargo install cargo-binstall@1.31.0 --locked
+RUN cargo binstall -y dioxus-cli@0.7.12
+RUN rustup target add wasm32-unknown-unknown
+RUN rust-analyzer --version && cargo fmt --version
 
-RUN apt-get update && apt-get install --yes \
-      bash=5.2.37-2+b10 \
-      bats=1.11.1-1 \
-      build-essential=12.12 \
-      curl=8.14.1-2+deb13u7 \
-      file=1:5.46-5 \
-      g++ \
-      git=1:2.47.3-0+deb13u1 \
-      libayatana-appindicator3-dev=0.5.94-1 \
-      libcanberra-gtk3-module=0.30-18 \
-      libglib2.0-dev=2.84.4-3~deb13u5 \
-      librsvg2-dev=2.60.0+dfsg-1+deb13u1 \
-      libssl-dev=3.5.10-1~deb13u1 \
-      libsqlite3-dev=3.46.1-7+deb13u2 \
-      libwebkit2gtk-4.1-dev=2.54.5-1~deb13u1 \
-      libxdo-dev=1:3.20160805.1-5.1 \
-      libssl-dev=3.5.10-1~deb13u1 \
-      make=4.4.1-2 \
-      rpm=4.20.1+dfsg-3 \
-      sudo=1.9.16p2-3+deb13u9 \
-      vim=2:9.1.1230-2+deb13u2 \
-      wget=1.25.0-2
-
-RUN cargo binstall dioxus-cli@0.7.12
-
-RUN rustup component add rust-analyzer
-RUN rust-analyzer --version
-
-RUN rustup component add rustfmt
-RUN cargo fmt --version
-
-RUN chown -R ${UID} /usr/local/cargo/
+RUN mkdir /home/${USER} && chown -R ${UID} /home/${USER} /usr/local/cargo /usr/local/rustup
 
 ENTRYPOINT ["/bin/bash"]
-ENV TERM=xterm-256color
-
-RUN useradd -m -u ${UID} ${USER}
+RUN useradd -m -u ${UID} ${USER} || true
 USER ${USER}
 
+ENV TERM=xterm-256color
 ENV PATH="/home/${USER}/.local/bin:${PATH}"
-
 ENV VISUAL=vim
