@@ -42,9 +42,14 @@ export UID USER
 # which resets PATH and drops the image's /usr/local/cargo/bin entry.
 COMPOSE_RUN := docker compose run --rm -T $(COMPOSE_SERVICE) -c
 
+# Release artifacts are built in a separate Ubuntu 22.04 based service (oldest
+# supported glibc; see docker/Dockerfile.release), into target-release/.
+RELEASE_SERVICE := release-build-container
+RELEASE_RUN := docker compose run --rm -T $(RELEASE_SERVICE) -c
+
 VERSION := $(shell sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 
-.PHONY: help toolchain build-release test test-mdagile test-autogit test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all clean-package detect-packaging-system install smoketest-install \
+.PHONY: help toolchain build-release release-toolchain test test-mdagile test-autogit test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all clean-package detect-packaging-system install smoketest-install \
         update-docker-image update-debs update-cargo-tools update-vscode-version update-containers \
         update-cargo-deps update-npm-deps update-all
 
@@ -59,9 +64,13 @@ help:
 toolchain:
 	docker compose build $(COMPOSE_SERVICE)
 
+## Build the Ubuntu 22.04 based release image (glibc baseline for release binaries).
+release-toolchain:
+	docker compose build $(RELEASE_SERVICE)
+
 ## Release-build the cli+lsp binaries (cargo) and the gui web bundle (dx bundle).
-build-release: toolchain
-	$(COMPOSE_RUN) "set -euo pipefail && \
+build-release: release-toolchain
+	$(RELEASE_RUN) "set -euo pipefail && \
 		cargo build --release -p mdagile && \
 		cd crates/gui && dx bundle --release --platform web"
 
@@ -80,11 +89,11 @@ test-mdagile: toolchain
 test-autogit: toolchain
 	$(COMPOSE_RUN) "bats autogit/tests"
 
-COMPAT_TARGETS := debian-12 debian-13 ubuntu-22.04 ubuntu-24.04 rocky-9 rocky-10 fedora-43
+COMPAT_TARGETS := debian-12 debian-13 ubuntu-22.04 ubuntu-24.04 rocky-10 fedora-43
 
 ## Opt-in, slow: run the cargo test binaries and the package install smoke test in a container per supported distro (docker/compat/*.Dockerfile). Not part of `make test`.
-test-compat-targets: toolchain package
-	$(COMPOSE_RUN) "scripts/build-compat-tests.sh"
+test-compat-targets: release-toolchain package
+	$(RELEASE_RUN) "scripts/build-compat-tests.sh"
 	@failed=""; \
 	for t in $(COMPAT_TARGETS); do \
 		scripts/test-compat.sh $$t $(VERSION) || failed="$$failed $$t"; \
@@ -110,7 +119,7 @@ build-vscode:
 
 ## Assemble mdagile-cli, mdagile-lsp, mdagile-gui .deb/.rpm and mdagile-autogit .deb packages into dist/.
 package: build-release
-	$(COMPOSE_RUN) "set -euo pipefail && \
+	$(RELEASE_RUN) "set -euo pipefail && \
 		scripts/package-deb.sh $(VERSION) && \
 		scripts/package-rpm.sh $(VERSION) && \
 		scripts/package-autogit-deb.sh $(VERSION)"

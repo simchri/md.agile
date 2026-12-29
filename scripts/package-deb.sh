@@ -17,9 +17,11 @@ cd "$ROOT"
 DIST_DIR="dist"
 STAGE_DIR="$DIST_DIR/stage"
 
-CLI_BIN="target/release/agile"
-LSP_BIN="target/release/agilels"
-GUI_WEB_DIR="target/dx/mdagile-gui/release/web"
+# CARGO_TARGET_DIR may be absolute; keep it relative to the repo root.
+TARGET_DIR="$(realpath -m --relative-to="$ROOT" "${CARGO_TARGET_DIR:-$ROOT/target}")"
+CLI_BIN="$TARGET_DIR/release/agile"
+LSP_BIN="$TARGET_DIR/release/agilels"
+GUI_WEB_DIR="$TARGET_DIR/dx/mdagile-gui/release/web"
 
 for f in "$CLI_BIN" "$LSP_BIN" "$GUI_WEB_DIR/server" "$GUI_WEB_DIR/public"; do
   if [ ! -e "$f" ]; then

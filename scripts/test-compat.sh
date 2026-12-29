@@ -2,7 +2,7 @@
 # Run the prebuilt test binaries and the package-install smoke test inside one
 # compatibility container (docker/compat/<target>.Dockerfile).
 #
-# The test binaries are built once, in the dev image, by
+# The test binaries are built once, in the release build image, by
 # scripts/build-compat-tests.sh; this script only *runs* them natively on the
 # target distro (the repo is mounted at the same absolute path, so the
 # CARGO_BIN_EXE_* paths baked into the test binaries stay valid).
@@ -16,7 +16,7 @@ VERSION="${2:?usage: test-compat.sh <target> <version>}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DOCKERFILE="$ROOT/docker/compat/$TARGET.Dockerfile"
-TEST_LIST="$ROOT/target/compat-tests.txt"
+TEST_LIST="$ROOT/target-release/compat-tests.txt"
 IMAGE="mdagile-compat-$TARGET"
 
 [ -f "$DOCKERFILE" ] || { echo "error: no such target '$TARGET' ($DOCKERFILE)" >&2; exit 1; }
