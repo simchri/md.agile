@@ -1298,6 +1298,15 @@ VS Code commands/keybindings — only an extension's own
   - [ ] verify documented commands and asset names against locally built packages and the installer
     Test the Debian, RPM, pinned-version, and VS Code install instructions in the compatibility containers.
 
+- [ ] follow-ups to the single Ubuntu 22.04 dev/release image
+  - [ ] verify the full `make test` (incl. VS Code integration tests) and the GUI web build on the new image
+    Only `cargo test`, the autogit bats suite and `make test-compat-targets` were run after the switch.
+  - [ ] verify the interactive `dev-container*` services and `devenv` workflow (GUI/GPU passthrough, `rust-analyzer`, `vim`) with the new image
+  - [ ] run `make update-all` once and verify the adjusted update scripts (nightly bump, Ubuntu digest, apt pins, `update-containers`)
+    apt pins on Ubuntu 22.04 (`jammy-updates`) may disappear faster than on Debian; re-run `make update-debs` when the image build fails on a missing version.
+  - [ ] recompute the test count (`cargo test -- --list`) now that the toolchain is current, and run `agile check` (E031 trust issue for `scripts/validate_email.py` at `1_tasks.agile.md:1101` is pre-existing)
+  - [ ] include doc tests in `make test-compat-targets` (currently only the compiled test binaries run in the distro containers)
+
 ## GitHub Actions publishing (last)
 
 - [ ] automate stable GitHub Releases from version tags
