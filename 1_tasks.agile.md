@@ -1261,7 +1261,8 @@ VS Code commands/keybindings — only an extension's own
   - [ ] update `doc/usage/lsp_task_navigation.md` "Editor setup" section accordingly
   - [ ] `doc/installation/install.md` mentions the extension; the extension README links back to it
 
-- [ ] open question: does "VSCode support" go beyond the LSP (e.g. a task-board webview)? Assumed out of scope for this milestone
+- [x] open question: does "VSCode support" go beyond the LSP (e.g. a task-board webview)? Assumed out of scope for this milestone
+  no
 
 #MILESTONE: VSCode support
 
