@@ -52,6 +52,12 @@ in the workspace order.
 
 ## Editor setup
 
-See [doc/installation/neovim.md](../installation/neovim.md) or
-[doc/installation/vscode.md](../installation/vscode.md) for how to wire
-these actions up in your editor.
+Use [the VS Code extension](../installation/vscode.md) for VS Code. It
+registers `agilels`, contributes the custom `mdagile.jump.*` commands, and
+provides default keybindings and quick-pick access to them.
+
+For Neovim or another editor, install `agilels` and configure it as an
+language server for `*.agile.md` files. See
+[doc/installation/neovim.md](../installation/neovim.md) for the Neovim setup
+and [doc/installation/install.md](../installation/install.md) for installing
+the `agilels` executable.

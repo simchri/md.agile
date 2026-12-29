@@ -4,6 +4,7 @@ Project is not yet configured for easy convenient installation on all platforms.
 
 1. To install the binaries (executables) pick **one** of the "Options" below.
 2. Then optionally, to use the language server, configure your text editor accordingly. See [neovim.md](neovim.md) or [vscode.md](vscode.md) for examples, or refer to your editor/IDE's documentation.
+   VS Code users can install the repository-built `mdagile` extension after installing `agilels`; the extension does not bundle the language server.
 
 ## Option 1 - Build from Source - Docker
 
@@ -59,6 +60,6 @@ Uninstall:
 The steps above only make the executable files available on the host system. If you want to use the language server (the "IDE integration") for mdagile, you have to configure your IDE/editor accordingly. See:
 
 - [neovim.md](neovim.md) — Neovim setup (server registration + jump-action keymaps)
-- [vscode.md](vscode.md) — VS Code setup
+- [vscode.md](vscode.md) — VS Code extension installation, settings and jump-action keybindings
 
 For what the language server's "jump to task" navigation actions actually do, see [doc/usage/lsp_task_navigation.md](../usage/lsp_task_navigation.md).

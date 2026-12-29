@@ -1258,8 +1258,8 @@ VS Code commands/keybindings — only an extension's own
 
 - [ ] docs
   - [x] rewrite `doc/installation/vscode.md` once the extension exists: install via `code --install-extension <id-or-vsix>`, minimal/no `settings.json` needed
-  - [ ] update `doc/usage/lsp_task_navigation.md` "Editor setup" section accordingly
-  - [ ] `doc/installation/install.md` mentions the extension; the extension README links back to it
+  - [x] update `doc/usage/lsp_task_navigation.md` "Editor setup" section accordingly
+  - [x] `doc/installation/install.md` mentions the extension; the extension README links back to it
 
 - [x] open question: does "VSCode support" go beyond the LSP (e.g. a task-board webview)? Assumed out of scope for this milestone
   no
