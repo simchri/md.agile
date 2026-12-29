@@ -1256,7 +1256,7 @@ VS Code commands/keybindings — only an extension's own
   - [x] manifest metadata for any channel: `publisher`, `repository`, `license`, `icon`, `categories`, `keywords`; extension `README.md` and `CHANGELOG.md`
   - [x] versioning: tie extension version to `mdagile` release or version independently
 
-- [ ] docs
+- [x] docs
   - [x] rewrite `doc/installation/vscode.md` once the extension exists: install via `code --install-extension <id-or-vsix>`, minimal/no `settings.json` needed
   - [x] update `doc/usage/lsp_task_navigation.md` "Editor setup" section accordingly
   - [x] `doc/installation/install.md` mentions the extension; the extension README links back to it
@@ -1266,7 +1266,6 @@ VS Code commands/keybindings — only an extension's own
 
 #MILESTONE: VSCode support
 
-#MILESTONE: Easy installation
 
 ## GitHub Releases and binary publishing
 
@@ -1304,6 +1303,8 @@ VS Code commands/keybindings — only an extension's own
   Explain direct `.deb`/`.rpm` downloads, the interactive installer, manual package-manager updates (no repositories), the standalone VS Code `.vsix` and its `agilels` dependency, and the supported distro matrix.
   - [ ] verify documented commands and asset names against a published release
     Test the Debian, RPM, pinned-version, and VS Code install instructions from a clean environment.
+
+#MILESTONE: Easy installation
 
 ## CLI fixes
 
