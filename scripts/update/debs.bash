@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Queries candidate apt package versions from each Dockerfile's base image
-# and updates the pinned versions in docker/Dockerfile and docker/Dockerfile.vscode.
+# and updates the pinned versions in docker/Dockerfile, docker/Dockerfile.vscode
+# and docker/Dockerfile.release.
 # Requires: docker
 set -euo pipefail
 
@@ -53,7 +54,15 @@ update_dockerfile() {
     done
 }
 
+if [[ $# -gt 0 ]]; then
+    # Optional: only update the given Dockerfiles.
+    for f in "$@"; do update_dockerfile "$f"; done
+    echo "Done."
+    exit 0
+fi
+
 update_dockerfile "$SCRIPT_DIR/../../docker/Dockerfile"
 update_dockerfile "$SCRIPT_DIR/../../docker/Dockerfile.vscode"
+update_dockerfile "$SCRIPT_DIR/../../docker/Dockerfile.release"
 
 echo "Done."

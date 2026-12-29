@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Queries latest versions from crates.io and updates pinned cargo tool
-# versions in docker/Dockerfile.
+# versions in docker/Dockerfile and docker/Dockerfile.release.
 # Requires: curl, python3
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 DOCKERFILE="$SCRIPT_DIR/../../docker/Dockerfile"
+DOCKERFILES=("$DOCKERFILE" "$SCRIPT_DIR/../../docker/Dockerfile.release")
 
 # Extract tool names from cargo install / cargo binstall lines
 mapfile -t PACKAGES < <(
@@ -34,7 +35,7 @@ for pkg in "${PACKAGES[@]}"; do
     # Use # as delimiter to avoid conflict with | used as ERE alternation operator
     sed -i -E \
         "s#(cargo (install|binstall) ${pkg})(@[^[:space:]]+)?#\1@${VERSION}#" \
-        "$DOCKERFILE"
+        "${DOCKERFILES[@]}"
 done
 
 echo "Done."

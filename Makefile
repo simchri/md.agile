@@ -156,15 +156,15 @@ smoketest-install: package
 # Each target rewrites one kind of pin (Dockerfiles, .vscode-test.mjs, lock
 # files); review the diff and run `make test` afterwards.
 
-## Pin the Rust and Node base image digests in docker/Dockerfile and docker/Dockerfile.vscode.
+## Pin the Rust, Node and Ubuntu base image digests in docker/Dockerfile, Dockerfile.vscode and Dockerfile.release (and sync the release image's Rust nightly).
 update-docker-image:
 	bash scripts/update/docker_image.bash
 
-## Pin apt package versions in docker/Dockerfile and docker/Dockerfile.vscode.
+## Pin apt package versions in docker/Dockerfile, Dockerfile.vscode and Dockerfile.release.
 update-debs:
 	bash scripts/update/debs.bash
 
-## Update pinned cargo tool versions (cargo-binstall, dioxus-cli) in docker/Dockerfile.
+## Update pinned cargo tool versions (cargo-binstall, dioxus-cli) in docker/Dockerfile and Dockerfile.release.
 update-cargo-tools:
 	bash scripts/update/cargo_tools.bash
 
@@ -172,9 +172,9 @@ update-cargo-tools:
 update-vscode-version:
 	bash scripts/update/vscode_version.bash
 
-## Rebuild the dev and VS Code docker images.
+## Rebuild the dev, release and VS Code docker images.
 update-containers:
-	docker compose build $(COMPOSE_SERVICE) vscode-container
+	docker compose build $(COMPOSE_SERVICE) $(RELEASE_SERVICE) vscode-container
 
 ## Run cargo update to refresh Cargo.lock.
 update-cargo-deps:
