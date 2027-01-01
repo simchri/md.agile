@@ -8,10 +8,6 @@
 
 Prebuilt packages are attached to every [GitHub Release](https://github.com/simchri/md.agile/releases).
 
-Supported distributions (x86_64 only):
-- Debian 12, Debian 13, Ubuntu 22.04, Ubuntu 24.04 (`.deb`, via apt)
-- Rocky Linux 10, Fedora 43 (`.rpm`, via dnf)
-
 Run the interactive installer with:
 
 ```bash installer
@@ -19,6 +15,10 @@ curl -fLO https://github.com/simchri/md.agile/releases/latest/download/install.s
 bash install.sh
 ```
 To update to a newer version, re-run the install command.
+
+Note: Supported distributions (x86_64 only):
+- Debian 12, Debian 13, Ubuntu 22.04, Ubuntu 24.04 (`.deb`, via apt)
+- Rocky Linux 10, Fedora 43 (`.rpm`, via dnf)
 
 ### Uninstall
 
