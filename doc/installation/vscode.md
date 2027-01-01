@@ -2,13 +2,6 @@
 
 This project comes with an extension for vscode. For installation instructions c.f. [doc/installation/install.md](doc/installation/install.md).
 
-## Jump-to-task navigation
-
-- The custom `mdagile.jump.*` commands are contributed by the `mdagile`
-  extension: they appear in the Command Palette (only while an `*.agile.md`
-  file is active) and have default keybindings, see below. If there is no
-  matching task, an information message says so.
-
 ### Default keybindings
 
 | Keys | Command |
@@ -21,7 +14,6 @@ This project comes with an extension for vscode. For installation instructions c
 | `Ctrl+K P` | `mdagile.jump.previousOpen` |
 | `Ctrl+Alt+J` | `mdagile.jump.nextMy` |
 | `Ctrl+Alt+K` | `mdagile.jump.previousMy` |
-
 
 ## Extension settings and commands
 
