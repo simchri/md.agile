@@ -1322,7 +1322,7 @@ VS Code commands/keybindings — only an extension's own
   - pre-flight: `make release` first runs everything locally (`make test`, `make smoketest-install`, `make test-compat-targets`, `make check-version`, clean working tree, on the expected branch, tag does not exist yet) and only then triggers the github action chain
   - no draft releases: the release is published directly. A short-lived incomplete release (e.g. assets still uploading, so `latest/download/...` in the installer may briefly miss files) is acceptable
   - the workflow uses a concurrency group so two releases can never run at the same time
-  - [x] figure out release notes (must be settled before the first release can be performed)
+  - [ ] figure out release notes (must be settled before the first release can be performed)
     Problems to solve:
     - GitHub's auto-generated notes list merged PRs/commits. This project commits directly (`(Claude) ...` prefixed commits with long bodies and verbatim prompts), so generated notes would be noisy, repetitive and unreadable for users
     - commits are not categorised (feature / fix / internal), so there is no obvious automatic changelog
