@@ -50,7 +50,7 @@ COMPOSE_RUN := docker compose run --rm -T $(COMPOSE_SERVICE) -c
 
 VERSION := $(shell sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 
-.PHONY: help release release-preflight release-publish release-checks toolchain build-release test test-mdagile test-autogit test-scripts check-version check-release-notes test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all release-installer checksums clean-package detect-packaging-system install smoketest-install \
+.PHONY: help release release-preflight release-publish release-checks release-dry-run toolchain build-release test test-mdagile test-autogit test-scripts check-version check-release-notes test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all release-installer checksums clean-package detect-packaging-system install smoketest-install \
         update-docker-image update-debs update-cargo-tools update-vscode-version update-containers \
         update-cargo-deps update-npm-deps update-all
 
@@ -118,8 +118,13 @@ release-checks: check-version check-release-notes test smoketest-install test-co
 
 ## Trigger a release: run every check locally first (pre-flight), then start the release workflow on GitHub (`gh` must be authenticated). The workflow re-runs the checks, tags and publishes.
 release: release-preflight release-checks
-	gh workflow run release.yml --ref main
+	gh workflow run release.yml --ref main -f dry_run=false
 	@echo "Release workflow started: gh run watch, or see the Actions tab."
+
+## Start the release workflow in dry-run mode on GitHub: all checks run there, but nothing is committed, tagged or published.
+release-dry-run:
+	gh workflow run release.yml --ref main -f dry_run=true
+	@echo "Dry-run workflow started: gh run watch, or see the Actions tab."
 
 COMPAT_TARGETS := debian-12 debian-13 ubuntu-22.04 ubuntu-24.04 rocky-10 fedora-43
 

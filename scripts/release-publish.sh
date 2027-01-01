@@ -6,6 +6,9 @@
 #   3. push the commit and the tag
 #   4. create the GitHub release with the notes and every asset in dist/
 #
+# MDAGILE_DRY_RUN=1 runs every check (tag free, branch up to date, assets and
+# release notes present) and stops before the commit, tag, push and release.
+#
 # GH (default: gh) is the GitHub CLI; MDAGILE_ROOT (default: the repository
 # containing this script) selects the project; MDAGILE_RELEASE_BRANCH
 # (default: main) is the branch pushed to.
@@ -39,6 +42,12 @@ assets=(dist/*.deb dist/*.rpm dist/*.vsix dist/SHA256SUMS dist/install.sh)
 existing=()
 for asset in "${assets[@]}"; do [ -f "$asset" ] && existing+=("$asset"); done
 [ "${#existing[@]}" -gt 0 ] || die "no release assets found in dist/"
+
+"$(dirname "${BASH_SOURCE[0]}")/release-notes.sh" check "$version"
+if [ -n "${MDAGILE_DRY_RUN:-}" ]; then
+  echo "dry run: would publish $tag with ${#existing[@]} assets; nothing was committed, tagged or pushed"
+  exit 0
+fi
 
 notes_file="$(mktemp)"
 trap 'rm -f "$notes_file"' EXIT

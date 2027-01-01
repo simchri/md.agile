@@ -125,3 +125,26 @@ setup() {
   [ "$(grep -c '^## \[1.0.0\]' "$PROJECT/CHANGELOG.md")" -eq 1 ]
   [ "$(grep -c '^release create' "$GH_LOG")" -eq 2 ]
 }
+
+@test "dry run succeeds and changes nothing: no commit, no tag, no release" {
+  head_before="$(git -C "$PROJECT" rev-parse HEAD)"
+
+  MDAGILE_DRY_RUN=1 run "$PUBLISH"
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"dry run"* ]]
+  [ "$(git -C "$PROJECT" rev-parse HEAD)" = "$head_before" ]
+  [ -z "$(git -C "$ORIGIN" tag --list)" ]
+  [ ! -e "$GH_LOG" ]
+  grep -q 'Unreleased' "$PROJECT/CHANGELOG.md"
+}
+
+@test "dry run still fails when there are no release notes" {
+  printf '# Changelog\n\n## [Unreleased]\n' > "$PROJECT/CHANGELOG.md"
+  git -C "$PROJECT" commit -q -am empty-notes
+  git -C "$PROJECT" push -q origin main
+
+  MDAGILE_DRY_RUN=1 run "$PUBLISH"
+
+  [ "$status" -ne 0 ]
+}
