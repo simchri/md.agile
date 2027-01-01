@@ -40,7 +40,7 @@ RUN curl -fsSL https://github.com/bats-core/bats-core/archive/refs/tags/v1.11.1.
 # Pinned nightly (bumped by scripts/update/docker_image.bash).
 ENV RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo
 ENV PATH="/usr/local/cargo/bin:${PATH}"
-RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --component rustfmt --component rust-analyzer --default-toolchain nightly-2026-12-28
+RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --component rustfmt --component rust-analyzer --default-toolchain nightly-2027-01-01
 
 RUN cargo install cargo-binstall@1.31.0 --locked
 RUN cargo binstall -y dioxus-cli@0.7.12
