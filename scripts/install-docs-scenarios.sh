@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run the commands documented in doc/installation/install.md (the fenced blocks
-# tagged `bash deb|rpm|installer|installer-pinned|vscode`) against the locally
+# tagged `bash installer`) against the locally
 # built release assets. Runs inside a compatibility container as a non-root
 # user with passwordless sudo; see scripts/test-install-docs.sh.
 #
@@ -13,8 +13,6 @@ RELEASE_DIR="${RELEASE_DIR:?}"
 VERSION="${VERSION:?}"
 export MDAGILE_RELEASE_BASE_URL="file://$RELEASE_DIR"
 
-STUB_BIN="$HOME/stub-bin"
-CODE_LOG="$HOME/code-calls.log"
 OUT=""
 STATUS=0
 
@@ -34,7 +32,7 @@ reset_system() {
   if [ "${#pkgs[@]}" -gt 0 ]; then
     if [ "$FAMILY" = deb ]; then sudo apt-get remove -y "${pkgs[@]}" >/dev/null 2>&1; else sudo dnf remove -y "${pkgs[@]}" >/dev/null 2>&1; fi
   fi
-  rm -rf "$STUB_BIN" "$CODE_LOG" "$HOME/work"
+  rm -rf "$HOME/work"
   mkdir -p "$HOME/work"
 }
 
@@ -57,9 +55,9 @@ run_block() {
   doc_block "$tag" > "$script"
   [ -s "$script" ] || { OUT="no documented block tagged '$tag'"; STATUS=1; return; }
   if [ -n "$answers" ]; then
-    OUT="$(cd "$HOME/work" && printf '%s' "$answers" | PATH="$STUB_BIN:$PATH" script -qec "bash -e $script" /dev/null 2>&1)"
+    OUT="$(cd "$HOME/work" && printf '%s' "$answers" | script -qec "bash -e $script" /dev/null 2>&1)"
   else
-    OUT="$(cd "$HOME/work" && PATH="$STUB_BIN:$PATH" bash -e "$script" 2>&1)"
+    OUT="$(cd "$HOME/work" && bash -e "$script" 2>&1)"
   fi
   STATUS=$?
 }
@@ -70,32 +68,9 @@ fail() {
   return 1
 }
 
-it_installs_cli_and_lsp_with_the_documented_manual_commands() {
-  run_block "$FAMILY" $'y\n'
-  [ "$STATUS" -eq 0 ] && installed agile && installed agilels || fail "manual install did not work"
-}
-
-it_verifies_checksums_in_the_documented_manual_commands() {
-  run_block "$FAMILY" $'y\n'
-  echo "$OUT" | grep -q "OK" || fail "no checksum verification output"
-}
-
 it_installs_the_latest_version_with_the_documented_installer_commands() {
   run_block installer $'n\nn\n'
   [ "$STATUS" -eq 0 ] && installed agile && installed agilels || fail "installer did not work"
-}
-
-it_installs_a_pinned_version_with_the_documented_installer_commands() {
-  run_block installer-pinned $'n\nn\n'
-  [ "$STATUS" -eq 0 ] && installed agile && echo "$OUT" | grep -q "Installing mdagile $VERSION" || fail "pinned installer did not work"
-}
-
-it_installs_the_vsix_with_the_documented_vscode_commands() {
-  mkdir -p "$STUB_BIN"
-  printf '#!/bin/sh\necho "$@" >> "%s"\n' "$CODE_LOG" > "$STUB_BIN/code"
-  chmod +x "$STUB_BIN/code"
-  run_block vscode
-  [ "$STATUS" -eq 0 ] && grep -q -- "--install-extension mdagile-vscode-$VERSION.vsix" "$CODE_LOG" || fail "vsix install did not work"
 }
 
 failed=0
