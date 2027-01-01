@@ -1299,7 +1299,7 @@ VS Code commands/keybindings — only an extension's own
     Test the Debian, RPM, pinned-version, and VS Code install instructions in the compatibility containers.
 
 - [ ] follow-ups to the single Ubuntu 22.04 dev/release image
-  - [ ] verify the full `make test` (incl. VS Code integration tests) and the GUI web build on the new image
+  - [x] verify the full `make test` (incl. VS Code integration tests) and the GUI web build on the new image
     Only `cargo test`, the autogit bats suite and `make test-compat-targets` were run after the switch.
   - [ ] verify the interactive `dev-container*` services and `devenv` workflow (GUI/GPU passthrough, `rust-analyzer`, `vim`) with the new image
   - [ ] run `make update-all` once and verify the adjusted update scripts (nightly bump, Ubuntu digest, apt pins, `update-containers`)
