@@ -4,6 +4,8 @@ All notable user-facing changes to md.agile. Format: [Keep a Changelog](https://
 
 ## [Unreleased]
 
+## [1.0.0] - 2027-01-01
+
 ### Added
 - First release. Plain-text, version-controlled task management in `*.agile.md` files:
   - `agile` CLI: list, show, mark and edit tasks, `agile check` validation with quick fixes, milestones and ETA estimates.
