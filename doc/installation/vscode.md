@@ -6,8 +6,7 @@ This project comes with an extension for vscode. For installation instructions c
 
 | Keys | Command |
 |---|---|
-| `Shift+F12` | Go to Declaration (core VS Code command, works once the server advertises `declarationProvider`) |
-| `Ctrl+F12` | Go to Implementation (core VS Code command, works once the server advertises `implementationProvider`) |
+| `Shift+F12` | Go to Declaration (go to property tag definition)  |
 | `Ctrl+K O` | `mdagile.jump.highestPriorityOpen` |
 | `Ctrl+K M` | `mdagile.jump.highestPriorityMy` |
 | `Ctrl+K N` | `mdagile.jump.nextOpen` |
