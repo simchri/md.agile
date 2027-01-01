@@ -47,4 +47,7 @@ echo "--- package install smoke test on $TARGET ---"
 echo "--- release installer scenarios on $TARGET ---"
 "$ROOT/scripts/test-release-installer.sh" "$IMAGE" "$VERSION"
 
+echo "--- documented install commands on $TARGET ---"
+"$ROOT/scripts/test-install-docs.sh" "$IMAGE" "$VERSION"
+
 echo "=== test-compat: $TARGET: PASSED ==="

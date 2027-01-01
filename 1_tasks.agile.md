@@ -1293,9 +1293,9 @@ VS Code commands/keybindings — only an extension's own
   - [x] test installer prompts, version selection, and package installation on every compatibility target
     Verify the required CLI/LSP install and each accepted optional install; confirm declined options are left uninstalled.
 
-- [ ] document GitHub Release installation and updates
+- [x] document GitHub Release installation and updates
   Explain direct `.deb`/`.rpm` downloads, the interactive installer, manual package-manager updates (no repositories), the standalone VS Code `.vsix` and its `agilels` dependency, and the supported distro matrix.
-  - [ ] verify documented commands and asset names against locally built packages and the installer
+  - [x] verify documented commands and asset names against locally built packages and the installer
     Test the Debian, RPM, pinned-version, and VS Code install instructions in the compatibility containers.
 
 - [ ] follow-ups to the single Ubuntu 22.04 dev/release image

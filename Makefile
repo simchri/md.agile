@@ -11,7 +11,7 @@
 #   make smoketest-install - install the built packages into disposable containers and sanity-check them
 #   make test           - run test-mdagile, test-autogit, test-vscode and test-vscode-integration
 #   make test-mdagile   - run the full cargo test suite
-#   make test-compat-targets - opt-in: run the test binaries, package smoke tests and release installer scenarios on every supported distro (not part of `make test`)
+#   make test-compat-targets - opt-in: run the test binaries, package smoke tests, release installer scenarios and the documented install commands on every supported distro (not part of `make test`)
 #   make test-autogit   - run the autogit bats suite
 #   make test-vscode    - typecheck, lint, format-check and build the VS Code extension
 #   make test-vscode-integration - run the VS Code extension's integration tests (real VS Code, headless) against a freshly built agilels
