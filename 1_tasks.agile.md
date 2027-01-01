@@ -1311,11 +1311,12 @@ VS Code commands/keybindings — only an extension's own
 ## GitHub Actions publishing (last)
 
 - [ ] automate stable GitHub Releases from version tags
-  Use the workspace version as the source of truth; the first release is `1.0.0`. Publish automatically for stable `vX.Y.Z` tags only, and reject tags that do not match the workspace version. Generate release notes with GitHub; do not create draft releases or support prerelease tags.
-  - [ ] gate publication on `make test`, `make smoketest-install`, and `make test-compat-targets`
-    Verify a failed check or version mismatch prevents publication.
-  - [ ] build and attach the Debian/RPM packages, standalone `.vsix`, `install.sh`, and `SHA256SUMS`
-    Verify a successful test tag produces a public release with the expected versioned assets and generated notes.
+  versioning concept:
+  - the first release is 1.0.0
+  - maintain a file INCREMENTS.toml with three booleans; major, minor, patch. Whenever the respective entry is true, when a release is triggered, this digit of the verision number is incremented. This determines the version of the next release
+  - a release is triggered by (attempting to) build the release make target. This is a local action from a checked out repo. Building this target however triggers a github action chain
+  - the github action chain itself is also constructed fully from make targets. It does at least the following: Calculate release version number, build everything, check everything, test everything. 
+  - When successful, reset the INCREMENT booleans, publish the packages on the github releases page 
 
 #MILESTONE: Easy installation
 
