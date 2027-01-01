@@ -1319,6 +1319,16 @@ VS Code commands/keybindings — only an extension's own
   - a release is triggered by (attempting to) build the release make target. This is a local action from a checked out repo. Building this target however triggers a github action chain. This of course requiers some form of authentication (only maintainer can do this)
   - the github action chain itself is also constructed fully from make targets. It does at least the following: verify the version, build everything, check everything, test everything.
   - When successful, publish the packages on the github releases page
+  - pre-flight: `make release` first runs everything locally (`make test`, `make smoketest-install`, `make test-compat-targets`, `make check-version`, clean working tree, on the expected branch, tag does not exist yet) and only then triggers the github action chain
+  - no draft releases: the release is published directly. A short-lived incomplete release (e.g. assets still uploading, so `latest/download/...` in the installer may briefly miss files) is acceptable
+  - the workflow uses a concurrency group so two releases can never run at the same time
+  - [ ] figure out release notes (must be settled before the first release can be performed)
+    Problems to solve:
+    - GitHub's auto-generated notes list merged PRs/commits. This project commits directly (`(Claude) ...` prefixed commits with long bodies and verbatim prompts), so generated notes would be noisy, repetitive and unreadable for users
+    - commits are not categorised (feature / fix / internal), so there is no obvious automatic changelog
+    - decide the source of truth for the notes: hand-written `CHANGELOG.md` (curated per release, ties in with the version bump rules), notes derived from completed tasks in `1_tasks.agile.md`, or GitHub-generated notes with exclusions
+    - decide when notes are written (during development alongside the version bump, or at release time) and how `make release` pre-flight verifies they exist for the version being released
+    - the notes must be available to the workflow (e.g. read from a file in the tagged commit) and must not break the "no drafts" decision
   - [x] set the workspace version to 1.0.0
     `Cargo.toml` is currently 0.1.0; the first release must be exactly 1.0.0. Verify `agile --version`, the package file names and the `.vsix` name all show 1.0.0 (`make package-all`), and update the example version in `doc/installation/install.md` only if it no longer matches.
   - [x] add a "Versioning" section to `CLAUDE.md` with the bump rules for agents
