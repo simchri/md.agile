@@ -6,9 +6,7 @@
 
 ## Option 1 - GitHub Release (Linux x86_64)
 
-Prebuilt packages are attached to every [GitHub Release](https://github.com/simchri/md.agile/releases).
-
-Run the interactive installer with:
+Prebuilt packages are attached to every [GitHub Release](https://github.com/simchri/md.agile/releases). You can download and install them from there manually, or run the interactive installer with:
 
 ```bash installer
 curl -fLO https://github.com/simchri/md.agile/releases/latest/download/install.sh
