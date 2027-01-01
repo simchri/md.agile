@@ -44,4 +44,7 @@ docker run --rm \
 echo "--- package install smoke test on $TARGET ---"
 "$ROOT/scripts/smoketest-install.sh" "$PACKAGING_SYSTEM" "$VERSION" "$IMAGE"
 
+echo "--- release installer scenarios on $TARGET ---"
+"$ROOT/scripts/test-release-installer.sh" "$IMAGE" "$VERSION"
+
 echo "=== test-compat: $TARGET: PASSED ==="

@@ -11,14 +11,15 @@
 #   make smoketest-install - install the built packages into disposable containers and sanity-check them
 #   make test           - run test-mdagile, test-autogit, test-vscode and test-vscode-integration
 #   make test-mdagile   - run the full cargo test suite
-#   make test-compat-targets - opt-in: run the test binaries + package smoke tests on every supported distro (not part of `make test`)
+#   make test-compat-targets - opt-in: run the test binaries, package smoke tests and release installer scenarios on every supported distro (not part of `make test`)
 #   make test-autogit   - run the autogit bats suite
 #   make test-vscode    - typecheck, lint, format-check and build the VS Code extension
 #   make test-vscode-integration - run the VS Code extension's integration tests (real VS Code, headless) against a freshly built agilels
 #   make update-all    - update all pinned dev environment components (see "Dev environment update targets" below)
 #   make package-vscode - build the VS Code extension .vsix into dist/
 #   make package-all    - make package + make package-vscode
-#   make checksums      - make package-all + write and verify dist/SHA256SUMS
+#   make release-installer - copy the release installer to dist/install.sh
+#   make checksums      - make package-all + release-installer + write and verify dist/SHA256SUMS
 #   make build-vscode   - production-bundle the VS Code extension (extensions/vscode/out)
 
 SHELL := bash
@@ -45,7 +46,7 @@ COMPOSE_RUN := docker compose run --rm -T $(COMPOSE_SERVICE) -c
 
 VERSION := $(shell sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 
-.PHONY: help toolchain build-release test test-mdagile test-autogit test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all checksums clean-package detect-packaging-system install smoketest-install \
+.PHONY: help toolchain build-release test test-mdagile test-autogit test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all release-installer checksums clean-package detect-packaging-system install smoketest-install \
         update-docker-image update-debs update-cargo-tools update-vscode-version update-containers \
         update-cargo-deps update-npm-deps update-all
 
@@ -90,7 +91,7 @@ test-autogit: toolchain
 COMPAT_TARGETS := debian-12 debian-13 ubuntu-22.04 ubuntu-24.04 rocky-10 fedora-43
 
 ## Opt-in, slow: run the cargo test binaries and the package install smoke test in a container per supported distro (docker/compat/*.Dockerfile). Not part of `make test`.
-test-compat-targets: toolchain package
+test-compat-targets: toolchain checksums
 	$(COMPOSE_RUN) "scripts/build-compat-tests.sh"
 	@failed=""; \
 	for t in $(COMPAT_TARGETS); do \
@@ -134,8 +135,12 @@ package-vscode:
 package-all: package package-vscode
 
 ## Remove packaging output.
+## Copy the release installer to dist/install.sh (the GitHub Release asset).
+release-installer:
+	install -m 755 scripts/release-install.sh dist/install.sh
+
 ## Write dist/SHA256SUMS for every release asset in dist/ and verify the assets against it.
-checksums: package-all
+checksums: package-all release-installer
 	scripts/checksums.sh
 
 clean-package:

@@ -1286,11 +1286,11 @@ VS Code commands/keybindings — only an extension's own
   - [x] generate SHA-256 checksums for every package, `.vsix`, and installer asset
     Verify each locally built asset against `SHA256SUMS`.
 
-- [ ] create and test the interactive Linux release installer
+- [x] create and test the interactive Linux release installer
   Implement `install.sh` locally before wiring it into publishing. Install the latest stable version by default, with an exact-version option. Require an interactive terminal and a non-root user; use `sudo` only for package-manager operations. Always install CLI and LSP, then prompt (default No) for GUI and autogit. If `code` is on `PATH`, also prompt to install the standalone `.vsix` into the current user's VS Code profile.
-  - [ ] detect supported Debian/RPM systems and verify downloaded assets against `SHA256SUMS` before installation
+  - [x] detect supported Debian/RPM systems and verify downloaded assets against `SHA256SUMS` before installation
     Verify the script selects the correct package family, rejects unsupported systems or invalid checksums, and does not change the system when no terminal is available.
-  - [ ] test installer prompts, version selection, and package installation on every compatibility target
+  - [x] test installer prompts, version selection, and package installation on every compatibility target
     Verify the required CLI/LSP install and each accepted optional install; confirm declined options are left uninstalled.
 
 - [ ] document GitHub Release installation and updates

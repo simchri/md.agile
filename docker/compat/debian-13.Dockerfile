@@ -1,6 +1,6 @@
 FROM debian:13-slim
 
-# Runtime prerequisites for the prebuilt test binaries and scripts/install.sh.
+# Runtime prerequisites for the prebuilt test binaries, scripts/install.sh and the release installer scenarios.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends bash ca-certificates git sudo \
+ && apt-get install -y --no-install-recommends bash ca-certificates curl git sudo util-linux \
  && rm -rf /var/lib/apt/lists/*
