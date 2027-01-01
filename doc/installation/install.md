@@ -78,5 +78,3 @@ The steps above only make the executable files available on the host system. If 
 
 - [neovim.md](neovim.md) — Neovim setup (server registration + jump-action keymaps)
 - [vscode.md](vscode.md) — VS Code extension installation, settings and jump-action keybindings
-
-For what the language server's "jump to task" navigation actions actually do, see [doc/usage/lsp_task_navigation.md](../usage/lsp_task_navigation.md).
