@@ -7,10 +7,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 DOCKERFILE="$SCRIPT_DIR/../../docker/Dockerfile"
 
-# Extract tool names from cargo install / cargo binstall lines
+# Extract tool names from cargo install / cargo binstall lines (flags like -y are skipped)
 mapfile -t PACKAGES < <(
     grep -E 'cargo (install|binstall) ' "$DOCKERFILE" \
-    | sed -E 's/.*cargo (install|binstall) ([a-zA-Z0-9_-]+).*/\2/'
+    | sed -E 's/.*cargo (install|binstall) (-[a-zA-Z-]+ )*([a-zA-Z0-9_-]+).*/\3/'
 )
 
 if [[ ${#PACKAGES[@]} -eq 0 ]]; then
@@ -33,7 +33,7 @@ for pkg in "${PACKAGES[@]}"; do
     # Handle both pinned (@old) and unpinned; standardise on @version syntax
     # Use # as delimiter to avoid conflict with | used as ERE alternation operator
     sed -i -E \
-        "s#(cargo (install|binstall) ${pkg})(@[^[:space:]]+)?#\1@${VERSION}#" \
+        "s#(cargo (install|binstall) (-[a-zA-Z-]+ )*${pkg})(@[^[:space:]]+)?#\1@${VERSION}#" \
         "$DOCKERFILE"
 done
 
