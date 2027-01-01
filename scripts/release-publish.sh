@@ -29,6 +29,11 @@ if git rev-parse --quiet --verify "refs/tags/$tag" >/dev/null; then
   die "tag $tag already exists"
 fi
 
+# The checks take long; refuse to publish if the branch moved meanwhile.
+git fetch --quiet origin "$BRANCH"
+[ "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$BRANCH")" ] \
+  || die "HEAD differs from origin/$BRANCH: the branch moved since the checks started; re-run the release"
+
 shopt -s nullglob
 assets=(dist/*.deb dist/*.rpm dist/*.vsix dist/SHA256SUMS dist/install.sh)
 existing=()
@@ -47,7 +52,8 @@ scripts_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 git add CHANGELOG.md
 git commit -q -m "Release $tag" -m "Release notes for $version."
 git tag -a "$tag" -m "Release $tag"
-git push origin "HEAD:refs/heads/$BRANCH" "refs/tags/$tag"
+# --atomic: the tag is never pushed unless the branch update is accepted too.
+git push --atomic origin "HEAD:refs/heads/$BRANCH" "refs/tags/$tag"
 
 "$GH" release create "$tag" --title "$tag" --notes-file "$notes_file" --verify-tag "${existing[@]}"
 echo "published $tag"

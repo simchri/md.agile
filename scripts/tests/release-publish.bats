@@ -89,3 +89,18 @@ setup() {
   [ ! -e "$GH_LOG" ]
   [ -z "$(git -C "$ORIGIN" tag --list)" ]
 }
+
+@test "refuses when main moved on origin since checkout and pushes no tag" {
+  other="$BATS_TEST_TMPDIR/other"
+  git clone -q -b main "$ORIGIN" "$other"
+  git -C "$other" commit -q --allow-empty -m "someone else"
+  git -C "$other" push -q origin main
+
+  run "$PUBLISH"
+
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"origin/main"* ]]
+  [ ! -e "$GH_LOG" ]
+  [ -z "$(git -C "$ORIGIN" tag --list)" ]
+  grep -q 'Unreleased' "$PROJECT/CHANGELOG.md"
+}
