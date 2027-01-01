@@ -220,6 +220,10 @@ Use `tasks.agile.md` as the authoritative record of work completed and planned:
 
 If the version is already ahead of the last release by a sufficient bump, don't bump again. The first release is exactly `1.0.0`. `make check-version` (part of the release checks) rejects anything but the exact next patch/minor/major after the last release.
 
+### Changelog
+
+`CHANGELOG.md` (Keep a Changelog format) holds the release notes. Whenever a change bumps the version for a user-visible reason, add one short, user-facing line under `## [Unreleased]` in the matching section (Added for minor, Changed/Removed for breaking, Fixed for patch). Internal-only changes (refactors, tests, tooling) get no entry. At release time `scripts/release-notes.sh prepare <X.Y.Z>` turns `Unreleased` into the dated version section, and `scripts/release-notes.sh extract <X.Y.Z>` prints the notes for the GitHub release. `make check-release-notes` is part of the release pre-flight.
+
 ## Terminology
 
 See `GLOSSARY.md` for precise definitions. Key terms used throughout the codebase and vision docs:

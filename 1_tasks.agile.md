@@ -1298,7 +1298,7 @@ VS Code commands/keybindings — only an extension's own
   - [x] verify documented commands and asset names against locally built packages and the installer
     Test the Debian, RPM, pinned-version, and VS Code install instructions in the compatibility containers.
 
-- [ ] follow-ups to the single Ubuntu 22.04 dev/release image
+- [x] follow-ups to the single Ubuntu 22.04 dev/release image
   - [x] verify the full `make test` (incl. VS Code integration tests) and the GUI web build on the new image
     Only `cargo test`, the autogit bats suite and `make test-compat-targets` were run after the switch.
   - [x] verify the interactive `dev-container*` services and `devenv` workflow (GUI/GPU passthrough, `rust-analyzer`, `vim`) with the new image
@@ -1322,13 +1322,17 @@ VS Code commands/keybindings — only an extension's own
   - pre-flight: `make release` first runs everything locally (`make test`, `make smoketest-install`, `make test-compat-targets`, `make check-version`, clean working tree, on the expected branch, tag does not exist yet) and only then triggers the github action chain
   - no draft releases: the release is published directly. A short-lived incomplete release (e.g. assets still uploading, so `latest/download/...` in the installer may briefly miss files) is acceptable
   - the workflow uses a concurrency group so two releases can never run at the same time
-  - [ ] figure out release notes (must be settled before the first release can be performed)
+  - [x] figure out release notes (must be settled before the first release can be performed)
     Problems to solve:
     - GitHub's auto-generated notes list merged PRs/commits. This project commits directly (`(Claude) ...` prefixed commits with long bodies and verbatim prompts), so generated notes would be noisy, repetitive and unreadable for users
     - commits are not categorised (feature / fix / internal), so there is no obvious automatic changelog
     - decide the source of truth for the notes: hand-written `CHANGELOG.md` (curated per release, ties in with the version bump rules), notes derived from completed tasks in `1_tasks.agile.md`, or GitHub-generated notes with exclusions
     - decide when notes are written (during development alongside the version bump, or at release time) and how `make release` pre-flight verifies they exist for the version being released
     - the notes must be available to the workflow (e.g. read from a file in the tagged commit) and must not break the "no drafts" decision
+    Decision: curated `CHANGELOG.md` (Keep a Changelog) with an `[Unreleased]` section, updated together with the version bump (rule in `CLAUDE.md`). `scripts/release-notes.sh` provides `check` (Unreleased has entries), `prepare <X.Y.Z>` (rename Unreleased to the dated version, add a fresh Unreleased) and `extract <X.Y.Z>` (notes for the GitHub release); covered by bats tests. `make check-release-notes` runs the check. The 1.0.0 notes are a hand-written initial-release summary.
+    - [ ] `make release` pre-flight runs `make check-release-notes`, then `scripts/release-notes.sh prepare <version>` and commits the result before tagging
+    - [ ] the workflow publishes with `gh release create --notes-file` fed by `scripts/release-notes.sh extract <version>`, and fails if the section is missing
+    - [ ] optionally: check that the [Unreleased] entries fit the version jump (e.g. a minor bump needs an Added entry); start with the plain non-empty check
   - [x] set the workspace version to 1.0.0
     `Cargo.toml` is currently 0.1.0; the first release must be exactly 1.0.0. Verify `agile --version`, the package file names and the `.vsix` name all show 1.0.0 (`make package-all`), and update the example version in `doc/installation/install.md` only if it no longer matches.
   - [x] add a "Versioning" section to `CLAUDE.md` with the bump rules for agents
@@ -1337,13 +1341,13 @@ VS Code commands/keybindings — only an extension's own
     Reads the workspace version from `Cargo.toml` and the last release tag from git (local tags, or fetched tags in CI). Accepts exactly: same major.minor with patch + 1; same major with minor + 1 and patch 0; major + 1 with minor 0 and patch 0. Rejects: equal to the last release (nothing new to release), lower, skipped numbers (e.g. 1.0.0 -> 1.2.0 or 1.0.3), non-zero lower digits after a higher bump (e.g. 1.2.3 -> 2.1.0), pre-release or build suffixes, malformed versions. With no previous release tag the version must be exactly 1.0.0. Exit non-zero with a message stating the last release, the current version and the allowed next versions.
     - [x] cover the accepted and rejected cases with automated tests
       One test per case (bats, with a throwaway git repo and tags): first release 1.0.0 accepted, first release other than 1.0.0 rejected, patch / minor / major bump accepted, equal version rejected, lower version rejected, skipped patch, skipped minor, skipped major, non-reset lower digits, pre-release suffix, malformed version. Verify a run against the real repo passes with the chosen version.
-    - [ ] include `make check-version` in the release checks and the tag-triggered workflow
-      The release target and the workflow run it before building; verify a tag whose version is not the version in `Cargo.toml` is rejected, and that a version jump rejected by the check prevents publication.
     - [x] check that all components report the workspace version
       Fail if any crate sets its own version instead of `version.workspace = true`, or if the built `agile --version` / package names / `.vsix` name differ from `Cargo.toml`. Note: `extensions/vscode/package.json` keeps its placeholder version (the `.vsix` is built with `--no-update-package-json`), decide whether to check that too.
   - [ ] decide and document how a failed release is recovered
     With versions bumped during development there is no flag state to reset. Document what to do when CI fails after the tag is pushed (delete the tag and any draft/partial release, fix, re-tag the same version) and verify the check still accepts the same version afterwards, since the last release tag no longer exists.
 
+- [ ] include `make check-version` in the release checks and the tag-triggered workflow
+  The release target and the workflow run it before building; verify a tag whose version is not the version in `Cargo.toml` is rejected, and that a version jump rejected by the check prevents publication.
 #MILESTONE: Easy installation
 
 ## CLI fixes

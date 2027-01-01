@@ -1,0 +1,13 @@
+# Changelog
+
+All notable user-facing changes to md.agile. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow the rules in `CLAUDE.md` ("Versioning").
+
+## [Unreleased]
+
+### Added
+- First release. Plain-text, version-controlled task management in `*.agile.md` files:
+  - `agile` CLI: list, show, mark and edit tasks, `agile check` validation with quick fixes, milestones and ETA estimates.
+  - `agilels` language server for editors, plus a VS Code extension (`.vsix`).
+  - `agilegui`: GUI (served locally in the browser) with a task board and milestone plots.
+  - `autogit`: automatic commits of task changes (Debian/Ubuntu `.deb` only).
+- Prebuilt Linux x86_64 `.deb` and `.rpm` packages, `SHA256SUMS` and an interactive `install.sh` for Debian 12/13, Ubuntu 22.04/24.04, Rocky 10 and Fedora 43.

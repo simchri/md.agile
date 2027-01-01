@@ -14,6 +14,7 @@
 #   make test-compat-targets - opt-in: run the test binaries, package smoke tests, release installer scenarios and the documented install commands on every supported distro (not part of `make test`)
 #   make test-autogit   - run the autogit bats suite
 #   make test-scripts   - run the bats tests of the release/packaging scripts (scripts/tests)
+#   make check-release-notes - release pre-flight: CHANGELOG.md [Unreleased] has entries
 #   make check-version  - release gate: Cargo.toml version is a legal next version after the last release tag
 #   make test-vscode    - typecheck, lint, format-check and build the VS Code extension
 #   make test-vscode-integration - run the VS Code extension's integration tests (real VS Code, headless) against a freshly built agilels
@@ -48,7 +49,7 @@ COMPOSE_RUN := docker compose run --rm -T $(COMPOSE_SERVICE) -c
 
 VERSION := $(shell sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 
-.PHONY: help toolchain build-release test test-mdagile test-autogit test-scripts check-version test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all release-installer checksums clean-package detect-packaging-system install smoketest-install \
+.PHONY: help toolchain build-release test test-mdagile test-autogit test-scripts check-version check-release-notes test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all release-installer checksums clean-package detect-packaging-system install smoketest-install \
         update-docker-image update-debs update-cargo-tools update-vscode-version update-containers \
         update-cargo-deps update-npm-deps update-all
 
@@ -98,6 +99,10 @@ test-scripts: toolchain
 check-version:
 	scripts/check-version-consistency.sh
 	scripts/check-version.sh $(CHECK_VERSION_ARGS)
+
+## Release pre-flight: CHANGELOG.md has entries under [Unreleased] (the release notes of the next release).
+check-release-notes:
+	scripts/release-notes.sh check
 
 COMPAT_TARGETS := debian-12 debian-13 ubuntu-22.04 ubuntu-24.04 rocky-10 fedora-43
 
