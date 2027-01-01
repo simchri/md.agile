@@ -4,14 +4,6 @@ This project comes with an extension for vscode. For installation instructions c
 
 ## Jump-to-task navigation
 
-Once connected, `agilels`'s "jump to task" navigation actions become
-available — see [doc/usage/lsp_task_navigation.md](../usage/lsp_task_navigation.md)
-for what each action does.
-
-- `Shift+F12` (**Go to Declaration**) and `Ctrl+F12` (**Go to
-  Implementation**) work immediately — these are core VS Code commands
-  that any language client wires up automatically once the server
-  advertises `declarationProvider`/`implementationProvider`.
 - The custom `mdagile.jump.*` commands are contributed by the `mdagile`
   extension: they appear in the Command Palette (only while an `*.agile.md`
   file is active) and have default keybindings, see below. If there is no
@@ -21,6 +13,8 @@ for what each action does.
 
 | Keys | Command |
 |---|---|
+| `Shift+F12` | Go to Declaration (core VS Code command, works once the server advertises `declarationProvider`) |
+| `Ctrl+F12` | Go to Implementation (core VS Code command, works once the server advertises `implementationProvider`) |
 | `Ctrl+K O` | `mdagile.jump.highestPriorityOpen` |
 | `Ctrl+K M` | `mdagile.jump.highestPriorityMy` |
 | `Ctrl+K N` | `mdagile.jump.nextOpen` |
