@@ -29,6 +29,7 @@ RUN apt-get update && apt-get install --yes --no-install-recommends \
       pkg-config=0.29.2-1ubuntu3 \
       rpm=4.17.0+dfsg1-4build1 \
       sudo=1.9.9-1ubuntu2.9 \
+      vim=2:8.2.3995-1ubuntu2.38 \
       wget=1.21.2-2ubuntu1.6 \
  && rm -rf /var/lib/apt/lists/*
 
