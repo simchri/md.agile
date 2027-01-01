@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # CHANGELOG.md handling for releases (Keep a Changelog style).
 #
-#   release-notes.sh check                   Unreleased has at least one entry
+#   release-notes.sh check [X.Y.Z]           Unreleased has at least one entry, or (with a
+#                                            version) that version's section already has
+#                                            entries (a re-run after a failed release)
 #   release-notes.sh extract <X.Y.Z>         print the body of a version's section
 #   release-notes.sh prepare <X.Y.Z> [date]  turn Unreleased into "## [X.Y.Z] - date"
 #                                            and add a fresh, empty Unreleased
@@ -41,9 +43,15 @@ require_entries() {
 cmd="${1:-}"
 case "$cmd" in
   check)
-    has_section Unreleased || die "CHANGELOG.md has no [Unreleased] section"
-    require_entries Unreleased
-    echo "CHANGELOG.md: [Unreleased] has entries"
+    version="${2:-}"
+    if [ -n "$version" ] && has_section "$version"; then
+      require_entries "$version"
+      echo "CHANGELOG.md: [$version] already has entries (release notes prepared earlier)"
+    else
+      has_section Unreleased || die "CHANGELOG.md has no [Unreleased] section"
+      require_entries Unreleased
+      echo "CHANGELOG.md: [Unreleased] has entries"
+    fi
     ;;
   extract)
     version="${2:?usage: release-notes.sh extract <X.Y.Z>}"

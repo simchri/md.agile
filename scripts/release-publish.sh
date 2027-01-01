@@ -43,17 +43,31 @@ for asset in "${assets[@]}"; do [ -f "$asset" ] && existing+=("$asset"); done
 notes_file="$(mktemp)"
 trap 'rm -f "$notes_file"' EXIT
 
-# Fails (before anything is changed) when there are no release notes.
 scripts_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-"$scripts_dir/release-notes.sh" check
-"$scripts_dir/release-notes.sh" prepare "$version"
-"$scripts_dir/release-notes.sh" extract "$version" > "$notes_file"
+notes="$scripts_dir/release-notes.sh"
 
-git add CHANGELOG.md
-git commit -q -m "Release $tag" -m "Release notes for $version."
+# A previous run may have failed after committing the notes (the tag was rolled
+# back, see below); then the version section exists already and is reused.
+# Otherwise this fails, before anything is changed, when there are no notes.
+"$notes" check "$version"
+if ! grep -qF "## [$version]" CHANGELOG.md; then
+  "$notes" prepare "$version"
+  git add CHANGELOG.md
+  git commit -q -m "Release $tag" -m "Release notes for $version."
+fi
+"$notes" extract "$version" > "$notes_file"
+
 git tag -a "$tag" -m "Release $tag"
 # --atomic: the tag is never pushed unless the branch update is accepted too.
 git push --atomic origin "HEAD:refs/heads/$BRANCH" "refs/tags/$tag"
 
-"$GH" release create "$tag" --title "$tag" --notes-file "$notes_file" --verify-tag "${existing[@]}"
+if ! "$GH" release create "$tag" --title "$tag" --notes-file "$notes_file" --verify-tag "${existing[@]}"; then
+  # Roll back so the release can simply be re-run: without a tag the version
+  # check accepts the same version again. The notes commit stays (it is reused).
+  echo "error: creating the release failed; removing tag $tag and any partial release" >&2
+  "$GH" release delete "$tag" --yes --cleanup-tag || true
+  git push origin ":refs/tags/$tag" || true
+  git tag -d "$tag" >/dev/null
+  exit 1
+fi
 echo "published $tag"

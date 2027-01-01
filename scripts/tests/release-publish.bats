@@ -26,7 +26,7 @@ setup() {
 
   GH_LOG="$BATS_TEST_TMPDIR/gh.log"
   GH_STUB="$BATS_TEST_TMPDIR/gh-stub.sh"
-  printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >> "%s"\n' "$GH_LOG" > "$GH_STUB"
+  printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >> "%s"\n[ "${GH_FAIL_ON:-}" != "$1 $2" ]\n' "$GH_LOG" > "$GH_STUB"
   chmod +x "$GH_STUB"
 
   export MDAGILE_ROOT="$PROJECT"
@@ -103,4 +103,25 @@ setup() {
   [ ! -e "$GH_LOG" ]
   [ -z "$(git -C "$ORIGIN" tag --list)" ]
   grep -q 'Unreleased' "$PROJECT/CHANGELOG.md"
+}
+
+@test "a failed release creation rolls the tag back and deletes the release" {
+  GH_FAIL_ON="release create" run "$PUBLISH"
+
+  [ "$status" -ne 0 ]
+  [ -z "$(git -C "$ORIGIN" tag --list)" ]
+  [ -z "$(git -C "$PROJECT" tag --list)" ]
+  grep -q '^release delete v1.0.0 ' "$GH_LOG"
+}
+
+@test "after a rolled-back failure the release can be re-run and succeeds" {
+  GH_FAIL_ON="release create" run "$PUBLISH"
+  [ "$status" -ne 0 ]
+
+  run "$PUBLISH"
+
+  [ "$status" -eq 0 ]
+  git -C "$ORIGIN" rev-parse --verify -q 'refs/tags/v1.0.0' > /dev/null
+  [ "$(grep -c '^## \[1.0.0\]' "$PROJECT/CHANGELOG.md")" -eq 1 ]
+  [ "$(grep -c '^release create' "$GH_LOG")" -eq 2 ]
 }

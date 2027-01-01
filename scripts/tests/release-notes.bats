@@ -193,3 +193,37 @@ E
   [ "$status" -ne 0 ]
   [[ "$output" == *"1.1.0"* ]]
 }
+
+@test "check with a version accepts an existing version section when Unreleased is empty" {
+  write_changelog <<'E'
+# Changelog
+
+## [Unreleased]
+
+## [1.1.0] - 2027-03-04
+
+### Added
+- a new thing
+E
+
+  run "$NOTES" check 1.1.0
+
+  [ "$status" -eq 0 ]
+}
+
+@test "check with a version rejects when neither Unreleased nor that version has entries" {
+  write_changelog <<'E'
+# Changelog
+
+## [Unreleased]
+
+## [1.0.0] - 2027-01-01
+
+### Added
+- first release
+E
+
+  run "$NOTES" check 1.1.0
+
+  [ "$status" -ne 0 ]
+}

@@ -1349,6 +1349,9 @@ VS Code commands/keybindings — only an extension's own
     Cannot be exercised locally: first real run, docker/compose availability and permissions on the runner, that the bot may push to main (no branch protection blocking it), and that `make test` (VS Code integration under Xvfb) and `test-compat-targets` fit the runner's time and disk limits.
   - [ ] decide and document how a failed release is recovered
     With versions bumped during development there is no flag state to reset. Document what to do when CI fails after the tag is pushed (delete the tag and any draft/partial release, fix, re-tag the same version) and verify the check still accepts the same version afterwards, since the last release tag no longer exists.
+    - [x] automatic rollback in `scripts/release-publish.sh`
+      If creating the GitHub release fails after the tag was pushed, the script deletes the release and the tag (remote and local), so the version check accepts the same version again. The notes commit stays on main; a re-run sees the existing `[X.Y.Z]` section (`release-notes.sh check <version>`) and reuses it instead of preparing the notes twice. Covered by bats tests.
+    - [ ] document the remaining manual recovery cases for maintainers (rollback itself failing; a failure before the tag is pushed needs nothing)
 
 - [ ] include `make check-version` in the release checks and the tag-triggered workflow
   The release target and the workflow run it before building; verify a tag whose version is not the version in `Cargo.toml` is rejected, and that a version jump rejected by the check prevents publication.

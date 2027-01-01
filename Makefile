@@ -103,7 +103,7 @@ check-version:
 
 ## Release pre-flight: CHANGELOG.md has entries under [Unreleased] (the release notes of the next release).
 check-release-notes:
-	scripts/release-notes.sh check
+	scripts/release-notes.sh check $(VERSION)
 
 ## Release pre-flight (git state): clean tree, on main, pushed, tag v<version> does not exist yet.
 release-preflight:
