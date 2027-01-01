@@ -1305,7 +1305,8 @@ VS Code commands/keybindings — only an extension's own
   - [ ] run `make update-all` once and verify the adjusted update scripts (nightly bump, Ubuntu digest, apt pins, `update-containers`)
     apt pins on Ubuntu 22.04 (`jammy-updates`) may disappear faster than on Debian; re-run `make update-debs` when the image build fails on a missing version.
   - [ ] recompute the test count (`cargo test -- --list`) now that the toolchain is current, and run `agile check` (E031 trust issue for `scripts/validate_email.py` at `1_tasks.agile.md:1101` is pre-existing)
-  - [ ] include doc tests in `make test-compat-targets` (currently only the compiled test binaries run in the distro containers)
+  - [-] include doc tests in `make test-compat-targets` (currently only the compiled test binaries run in the distro containers)
+    cancelled, not needed
 
 ## GitHub Actions publishing (last)
 
