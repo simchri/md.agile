@@ -1,15 +1,14 @@
 name: Release
 
-# Started by `make release` (real release) or `make release-dry-run` (all
-# checks, no publishing) after the local pre-flight. All checks run here again; the tag is created by the bot as
-# the very last step before publishing, so a failed run never leaves a tag.
+# Started by pushing a release tag vX.Y.Z (done by `make release` after its
+# local checks). Checks everything again and creates the GitHub release; the
+# workflow itself performs no git writes. A manual run on main
+# (`make release-dry-run`) runs the same checks without publishing.
 on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
   workflow_dispatch:
-    inputs:
-      dry_run:
-        description: Run all checks, but do not commit, tag or publish
-        type: boolean
-        default: true
 
 # Only one release at a time; a second run waits instead of racing.
 concurrency:
@@ -21,8 +20,8 @@ permissions:
 
 jobs:
   release:
-    name: Check, tag and publish
-    if: github.ref == 'refs/heads/main'
+    name: Check and publish
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-22.04
     timeout-minutes: 240
     steps:
@@ -31,14 +30,13 @@ jobs:
           fetch-depth: 0 # all tags: check-version compares with the last release
 
       - name: Release checks (version, notes, tests, install smoke test, distro compatibility)
+        env:
+          # On a tag run the tag being released already exists and must not count as the previous release.
+          CHECK_VERSION_ARGS: ${{ startsWith(github.ref, 'refs/tags/v') && format('--exclude-tag {0}', github.ref_name) || '' }}
         run: make release-checks
 
-      - name: Publish (notes commit, tag, GitHub release)
+      - name: Publish the GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
-          MDAGILE_DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
           GH_TOKEN: ${{ github.token }}
-          GIT_AUTHOR_NAME: github-actions[bot]
-          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-          GIT_COMMITTER_NAME: github-actions[bot]
-          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: make release-publish

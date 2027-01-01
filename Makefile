@@ -14,7 +14,7 @@
 #   make test-compat-targets - opt-in: run the test binaries, package smoke tests, release installer scenarios and the documented install commands on every supported distro (not part of `make test`)
 #   make test-autogit   - run the autogit bats suite
 #   make test-scripts   - run the bats tests of the release/packaging scripts (scripts/tests)
-#   make release        - run all release checks locally, then trigger the release workflow on GitHub 
+#   make release        - run all release checks locally, then tag and push (the tag push starts the release workflow) 
 #   make check-release-notes - release pre-flight: CHANGELOG.md [Unreleased] has entries
 #   make check-version  - release gate: Cargo.toml version is a legal next version after the last release tag
 #   make test-vscode    - typecheck, lint, format-check and build the VS Code extension
@@ -50,7 +50,7 @@ COMPOSE_RUN := docker compose run --rm -T $(COMPOSE_SERVICE) -c
 
 VERSION := $(shell sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 
-.PHONY: help release release-preflight release-publish release-checks release-dry-run toolchain build-release test test-mdagile test-autogit test-scripts check-version check-release-notes test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all release-installer checksums clean-package detect-packaging-system install smoketest-install \
+.PHONY: help release release-preflight release-tag release-publish release-retract release-checks release-dry-run toolchain build-release test test-mdagile test-autogit test-scripts check-version check-release-notes test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all release-installer checksums clean-package detect-packaging-system install smoketest-install \
         update-docker-image update-debs update-cargo-tools update-vscode-version update-containers \
         update-cargo-deps update-npm-deps update-all
 
@@ -109,21 +109,27 @@ check-release-notes:
 release-preflight:
 	scripts/release-preflight.sh
 
-## CI only: commit the release notes, create tag v<version> (last step), push, and create the GitHub release with everything in dist/. Needs `gh` authenticated (GH_TOKEN).
+## Local: commit the release notes, create tag v<version> and push both (atomically). Pushing the tag starts the release workflow. Normally run through `make release`.
+release-tag:
+	scripts/release-tag.sh
+
+## CI only (on the release tag): create the GitHub release with the notes and everything in dist/. No git writes. Needs `gh` authenticated (GH_TOKEN).
 release-publish:
 	scripts/release-publish.sh
 
-## All release checks the workflow runs before publishing (build + package + checksums happen inside test-compat-targets).
+## Undo a failed release of the Cargo.toml version: delete the GitHub release and the tag (origin and local) so the version can be released again.
+release-retract:
+	scripts/release-retract.sh $(VERSION)
+
+## All release checks (run locally by `make release`, again by the workflow). Build, package and checksums happen inside test-compat-targets.
 release-checks: check-version check-release-notes test smoketest-install test-compat-targets
 
-## Trigger a release: run every check locally first (pre-flight), then start the release workflow on GitHub (`gh` must be authenticated). The workflow re-runs the checks, tags and publishes.
-release: release-preflight release-checks
-	gh workflow run release.yml --ref main -f dry_run=false
-	@echo "Release workflow started: gh run watch, or see the Actions tab."
+## Release: run the git pre-flight and every check locally, then commit the notes, tag and push. The tag push starts the workflow, which re-runs the checks and publishes the GitHub release.
+release: release-preflight release-checks release-tag
 
-## Start the release workflow in dry-run mode on GitHub: all checks run there, but nothing is committed, tagged or published.
+## Run the release workflow's checks on GitHub (workflow_dispatch on main): nothing is tagged or published.
 release-dry-run:
-	gh workflow run release.yml --ref main -f dry_run=true
+	gh workflow run release.yml --ref main
 	@echo "Dry-run workflow started: gh run watch, or see the Actions tab."
 
 COMPAT_TARGETS := debian-12 debian-13 ubuntu-22.04 ubuntu-24.04 rocky-10 fedora-43
