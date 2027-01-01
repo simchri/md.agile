@@ -69,6 +69,12 @@ build-release: toolchain
 # in docker-compose.yml), separate from the Rust dev image above.
 VSCODE_RUN := docker compose run --rm -T vscode-container -c
 
+# All npm work happens in the same bind-mounted extensions/vscode tree (npm ci
+# recreates node_modules, builds write out/), so concurrent `make -j` targets
+# take turns via flock. The lock file lives in that tree (the container's /tmp is
+# private) and is git-ignored.
+VSCODE_LOCK := flock .make.lock -c
+
 ## Run the full cargo test suite, the autogit bats suite and the VS Code extension checks and integration tests.
 test: test-mdagile test-autogit test-vscode test-vscode-integration
 
@@ -94,7 +100,7 @@ test-compat-targets: toolchain package
 
 ## Typecheck, lint, format-check and build the VS Code extension (extensions/vscode).
 test-vscode:
-	$(VSCODE_RUN) "set -euo pipefail && npm ci && npm run check && npm run build"
+	$(VSCODE_RUN) "$(VSCODE_LOCK) 'set -euo pipefail && npm ci && npm run check && npm run build'"
 
 ## Run the VS Code extension integration tests (real VS Code under Xvfb, against a debug-built agilels).
 # agilels is built in the Rust dev image and reaches the Node container through
@@ -102,11 +108,11 @@ test-vscode:
 test-vscode-integration: toolchain
 	$(COMPOSE_RUN) "cargo build -p mdagile --bin agilels"
 	docker compose build vscode-container
-	$(VSCODE_RUN) "set -euo pipefail && npm ci && AGILELS_PATH='$(CURDIR)/target/debug/agilels' xvfb-run -a npm run test:integration"
+	$(VSCODE_RUN) "$(VSCODE_LOCK) 'set -euo pipefail && npm ci && AGILELS_PATH=$(CURDIR)/target/debug/agilels xvfb-run -a npm run test:integration'"
 
 ## Production-bundle the VS Code extension into extensions/vscode/out.
 build-vscode:
-	$(VSCODE_RUN) "set -euo pipefail && npm ci && npm run build:production"
+	$(VSCODE_RUN) "$(VSCODE_LOCK) 'set -euo pipefail && npm ci && npm run build:production'"
 
 ## Assemble mdagile-cli, mdagile-lsp, mdagile-gui .deb/.rpm and mdagile-autogit .deb packages into dist/.
 package: build-release
@@ -119,9 +125,9 @@ package: build-release
 package-vscode:
 	mkdir -p dist
 	cp LICENSE extensions/vscode/LICENSE
-	$(VSCODE_RUN) "set -euo pipefail && npm ci && npm run build:production && \
+	$(VSCODE_RUN) "$(VSCODE_LOCK) 'set -euo pipefail && npm ci && npm run build:production && \
 		npx vsce package $(VERSION) --no-update-package-json --no-dependencies \
-		--out ../../dist/mdagile-vscode-$(VERSION).vsix"
+		--out ../../dist/mdagile-vscode-$(VERSION).vsix'"
 
 ## Build all packages: package (cli, lsp, gui, autogit) and package-vscode.
 package-all: package package-vscode

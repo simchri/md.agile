@@ -4,3 +4,4 @@ out/
 .vscode-test/
 out-test/
 LICENSE
+.make.lock
