@@ -18,6 +18,7 @@
 #   make update-all    - update all pinned dev environment components (see "Dev environment update targets" below)
 #   make package-vscode - build the VS Code extension .vsix into dist/
 #   make package-all    - make package + make package-vscode
+#   make checksums      - make package-all + write and verify dist/SHA256SUMS
 #   make build-vscode   - production-bundle the VS Code extension (extensions/vscode/out)
 
 SHELL := bash
@@ -44,7 +45,7 @@ COMPOSE_RUN := docker compose run --rm -T $(COMPOSE_SERVICE) -c
 
 VERSION := $(shell sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 
-.PHONY: help toolchain build-release test test-mdagile test-autogit test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all clean-package detect-packaging-system install smoketest-install \
+.PHONY: help toolchain build-release test test-mdagile test-autogit test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all checksums clean-package detect-packaging-system install smoketest-install \
         update-docker-image update-debs update-cargo-tools update-vscode-version update-containers \
         update-cargo-deps update-npm-deps update-all
 
@@ -133,6 +134,10 @@ package-vscode:
 package-all: package package-vscode
 
 ## Remove packaging output.
+## Write dist/SHA256SUMS for every release asset in dist/ and verify the assets against it.
+checksums: package-all
+	scripts/checksums.sh
+
 clean-package:
 	rm -rf dist
 

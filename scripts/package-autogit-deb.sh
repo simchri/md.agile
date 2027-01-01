@@ -13,7 +13,7 @@ set -euo pipefail
 
 VERSION="${1:?usage: package-autogit-deb.sh <version>}"
 ARCH="$(dpkg --print-architecture)"
-MAINTAINER="mdagile maintainers <noreply@example.invalid>"
+MAINTAINER="Simon Massa <simon.massa@hotmail.de>"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -37,10 +37,12 @@ rm -f "$DIST_DIR/mdagile-autogit_${VERSION}_${ARCH}.deb"
 mkdir -p \
   "$PKG_DIR/usr/bin" \
   "$PKG_DIR/usr/lib/systemd/user" \
+  "$PKG_DIR/usr/share/doc/mdagile-autogit" \
   "$PKG_DIR/DEBIAN"
 
 install -m 755 autogit/bin/autogit "$PKG_DIR/usr/bin/autogit"
 install -m 755 autogit/bin/autogit-daemon "$PKG_DIR/usr/bin/autogit-daemon"
+install -m 644 scripts/assets/copyright "$PKG_DIR/usr/share/doc/mdagile-autogit/copyright"
 install -m 644 autogit/systemd/autogit.service "$PKG_DIR/usr/lib/systemd/user/autogit.service"
 
 # Deliberately no graphical-session-pre.target.wants/autogit.service symlink in the

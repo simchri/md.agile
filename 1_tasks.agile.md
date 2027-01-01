@@ -1274,16 +1274,16 @@ VS Code commands/keybindings — only an extension's own
   - [x] add `make test-compat-targets`, separate from the default full-suite `make test` target
     Verify the target runs the full suite and install smoke tests for every supported container, and is not pulled into the daily default test target.
 
-- [ ] prepare Linux x86_64 release packages and the VS Code extension locally
+- [x] prepare Linux x86_64 release packages and the VS Code extension locally
   Produce Debian and RPM packages for direct downloads (no apt/RPM repositories), plus the standalone `.vsix`. Include `mdagile-cli`, `mdagile-lsp`, `mdagile-gui`, and `mdagile-autogit`; keep the extension as a plain `.vsix`, not a Debian/RPM package.
   - [x] choose and implement a binary build baseline that runs across Debian 12/13, Ubuntu 22.04/24.04, Rocky Linux 10, and Fedora 43
     Verify the CLI, LSP, and GUI binaries run in every supported distro container before packaging.
     Decision: release artifacts are built in an Ubuntu 22.04 container (glibc 2.35); this is now the single dev and release image (`docker/Dockerfile`); Rocky 9 dropped from the supported matrix.
-  - [ ] correct Linux package metadata
+  - [x] correct Linux package metadata
     Report the repository's MIT license and a real maintainer identity; remove the placeholder `noreply@example.invalid` address.
-  - [ ] install and smoke-test autogit from both Debian and RPM packages
+  - [x] install and smoke-test autogit from both Debian and RPM packages
     Ensure the normal install and uninstall paths include autogit for both package families.
-  - [ ] generate SHA-256 checksums for every package, `.vsix`, and installer asset
+  - [x] generate SHA-256 checksums for every package, `.vsix`, and installer asset
     Verify each locally built asset against `SHA256SUMS`.
 
 - [ ] create and test the interactive Linux release installer

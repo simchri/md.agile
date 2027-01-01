@@ -9,7 +9,7 @@ VERSION="${1:?usage: package-deb.sh <version>}"
 # Detect the *build* platform's Debian architecture name (e.g. amd64, arm64)
 # directly from dpkg, rather than having the caller pass it in.
 ARCH="$(dpkg --print-architecture)"
-MAINTAINER="mdagile maintainers <noreply@example.invalid>"
+MAINTAINER="Simon Massa <simon.massa@hotmail.de>"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -39,7 +39,8 @@ find "$DIST_DIR" -maxdepth 1 -name '*.deb' -delete
 
 write_control() {
   local dir="$1" pkg="$2" desc="$3"
-  mkdir -p "$dir/DEBIAN"
+  mkdir -p "$dir/DEBIAN" "$dir/usr/share/doc/$pkg"
+  install -m 644 "$ROOT/scripts/assets/copyright" "$dir/usr/share/doc/$pkg/copyright"
   cat > "$dir/DEBIAN/control" <<EOF
 Package: $pkg
 Version: $VERSION

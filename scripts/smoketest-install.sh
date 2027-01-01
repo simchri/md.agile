@@ -87,6 +87,34 @@ kill "$gui_pid" 2>/dev/null || true
 wait "$gui_pid" 2>/dev/null || true
 echo "agilegui was still running after 1s (as expected)"
 
+echo "--- checking autogit and autogit-daemon are on PATH ---"
+command -v autogit >/dev/null
+command -v autogit-daemon >/dev/null
+test -f /usr/lib/systemd/user/autogit.service
+
+echo "--- checking package metadata (license, maintainer) ---"
+for pkg in mdagile-cli mdagile-lsp mdagile-gui mdagile-autogit; do
+  if [ "$MDAGILE_PACKAGING_SYSTEM" = debian ]; then
+    meta="$(dpkg-query -W -f='${Maintainer}' "$pkg")"
+    license_ok=0
+    grep -q '^License: MIT' "/usr/share/doc/$pkg/copyright" && license_ok=1
+  else
+    meta="$(rpm -q --qf '%{PACKAGER}' "$pkg")"
+    license_ok=0
+    [ "$(rpm -q --qf '%{LICENSE}' "$pkg")" = MIT ] && license_ok=1
+  fi
+  if [ "$license_ok" != 1 ]; then
+    echo "error: $pkg does not declare the MIT license" >&2
+    exit 1
+  fi
+  case "$meta" in
+    ""|*example.invalid*)
+      echo "error: $pkg has a placeholder maintainer: '$meta'" >&2
+      exit 1
+      ;;
+  esac
+done
+
 # Extract the exact uninstall command install.sh printed in its
 # post-install summary, rather than duplicating that logic here — this way
 # the smoke test always uninstalls with precisely what a real user was told
@@ -102,7 +130,8 @@ eval "$uninstall_cmd"
 
 echo "--- checking binaries are gone ---"
 hash -r # clear bash's command-path cache; command -v can otherwise report stale hits
-if command -v agile >/dev/null 2>&1 || command -v agilels >/dev/null 2>&1 || command -v agilegui >/dev/null 2>&1; then
+if command -v agile >/dev/null 2>&1 || command -v agilels >/dev/null 2>&1 || command -v agilegui >/dev/null 2>&1 \
+   || command -v autogit >/dev/null 2>&1 || command -v autogit-daemon >/dev/null 2>&1; then
   echo "error: one or more mdagile binaries still present after uninstall" >&2
   exit 1
 fi
@@ -114,6 +143,7 @@ docker run --rm \
   -v "$ROOT:/repo:ro" \
   -e "MDAGILE_PREP_CMD=$PREP_CMD" \
   -e "MDAGILE_VERSION=$VERSION" \
+  -e "MDAGILE_PACKAGING_SYSTEM=$PACKAGING_SYSTEM" \
   "$IMAGE" \
   bash -c "$CONTAINER_SCRIPT"
 

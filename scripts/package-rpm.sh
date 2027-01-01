@@ -9,7 +9,7 @@
 set -euo pipefail
 
 VERSION="${1:?usage: package-rpm.sh <version>}"
-MAINTAINER="mdagile maintainers <noreply@example.invalid>"
+MAINTAINER="Simon Massa <simon.massa@hotmail.de>"
 RELEASE="1"
 RPM_ARCH="$(uname -m)" # e.g. x86_64
 
@@ -52,7 +52,7 @@ Name: $name
 Version: $VERSION
 Release: $RELEASE
 Summary: $summary
-License: Proprietary
+License: MIT
 BuildArch: $RPM_ARCH
 Packager: $MAINTAINER
 
@@ -125,7 +125,7 @@ Name: mdagile-autogit
 Version: $VERSION
 Release: $RELEASE
 Summary: automatic git commit/push/pull sync daemon for mdagile (scaffolding only, no real sync behavior yet)
-License: Proprietary
+License: MIT
 BuildArch: $RPM_ARCH
 Packager: $MAINTAINER
 
