@@ -14,6 +14,7 @@
 #   make test-compat-targets - opt-in: run the test binaries, package smoke tests, release installer scenarios and the documented install commands on every supported distro (not part of `make test`)
 #   make test-autogit   - run the autogit bats suite
 #   make test-scripts   - run the bats tests of the release/packaging scripts (scripts/tests)
+#   make release        - run all release checks locally, then trigger the release workflow on GitHub 
 #   make check-release-notes - release pre-flight: CHANGELOG.md [Unreleased] has entries
 #   make check-version  - release gate: Cargo.toml version is a legal next version after the last release tag
 #   make test-vscode    - typecheck, lint, format-check and build the VS Code extension
@@ -49,7 +50,7 @@ COMPOSE_RUN := docker compose run --rm -T $(COMPOSE_SERVICE) -c
 
 VERSION := $(shell sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 
-.PHONY: help toolchain build-release test test-mdagile test-autogit test-scripts check-version check-release-notes test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all release-installer checksums clean-package detect-packaging-system install smoketest-install \
+.PHONY: help release release-preflight release-publish release-checks toolchain build-release test test-mdagile test-autogit test-scripts check-version check-release-notes test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all release-installer checksums clean-package detect-packaging-system install smoketest-install \
         update-docker-image update-debs update-cargo-tools update-vscode-version update-containers \
         update-cargo-deps update-npm-deps update-all
 
@@ -103,6 +104,22 @@ check-version:
 ## Release pre-flight: CHANGELOG.md has entries under [Unreleased] (the release notes of the next release).
 check-release-notes:
 	scripts/release-notes.sh check
+
+## Release pre-flight (git state): clean tree, on main, pushed, tag v<version> does not exist yet.
+release-preflight:
+	scripts/release-preflight.sh
+
+## CI only: commit the release notes, create tag v<version> (last step), push, and create the GitHub release with everything in dist/. Needs `gh` authenticated (GH_TOKEN).
+release-publish:
+	scripts/release-publish.sh
+
+## All release checks the workflow runs before publishing (build + package + checksums happen inside test-compat-targets).
+release-checks: check-version check-release-notes test smoketest-install test-compat-targets
+
+## Trigger a release: run every check locally first (pre-flight), then start the release workflow on GitHub (`gh` must be authenticated). The workflow re-runs the checks, tags and publishes.
+release: release-preflight release-checks
+	gh workflow run release.yml --ref main
+	@echo "Release workflow started: gh run watch, or see the Actions tab."
 
 COMPAT_TARGETS := debian-12 debian-13 ubuntu-22.04 ubuntu-24.04 rocky-10 fedora-43
 

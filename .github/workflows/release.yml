@@ -1,0 +1,38 @@
+name: Release
+
+# Started by `make release` (gh workflow run release.yml --ref main) after the
+# local pre-flight. All checks run here again; the tag is created by the bot as
+# the very last step before publishing, so a failed run never leaves a tag.
+on:
+  workflow_dispatch:
+
+# Only one release at a time; a second run waits instead of racing.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Check, tag and publish
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # all tags: check-version compares with the last release
+
+      - name: Release checks (version, notes, tests, install smoke test, distro compatibility)
+        run: make release-checks
+
+      - name: Publish (notes commit, tag, GitHub release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: make release-publish
