@@ -1,8 +1,7 @@
 # Installation
 
-1. To install the binaries (executables) pick **one** of the options below. Option 1 (GitHub Release) is the easiest.
-2. Then optionally, to use the language server, configure your text editor accordingly. See [neovim.md](neovim.md) or [vscode.md](vscode.md) for examples, or refer to your editor/IDE's documentation.
-   VS Code users can install the standalone `mdagile` extension (`.vsix`) after installing `agilels`; the extension does not bundle the language server.
+1. To install the binaries (executables) and VS code extension, pick **one** of the options below. Option 1 (GitHub Release) is the easiest.
+2. Then optionally, to use the language server, configure your text editor accordingly. See [neovim.md](neovim.md) or [vscode.md](vscode.md) for examples, or refer to your editor/IDE's documentation. For VS Code the bundled extension is necessary to enable all language server features.
 
 ## Option 1 - GitHub Release (Linux x86_64)
 
