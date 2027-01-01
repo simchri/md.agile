@@ -18,5 +18,7 @@ mod milestones;
 mod task;
 #[path = "acceptance/trust.rs"]
 mod trust;
+#[path = "acceptance/version.rs"]
+mod version;
 #[path = "acceptance/when.rs"]
 mod when;

@@ -17,6 +17,7 @@ pub mod subcommands;
 #[derive(Parser)]
 #[command(
     name = "agile",
+    version,
     about = "Plain-text, version-controlled task management",
     long_about = "\
 Plain-text, version-controlled task management.

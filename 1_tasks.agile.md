@@ -1319,17 +1319,17 @@ VS Code commands/keybindings — only an extension's own
   - a release is triggered by (attempting to) build the release make target. This is a local action from a checked out repo. Building this target however triggers a github action chain. This of course requiers some form of authentication (only maintainer can do this)
   - the github action chain itself is also constructed fully from make targets. It does at least the following: verify the version, build everything, check everything, test everything.
   - When successful, publish the packages on the github releases page
-  - [ ] set the workspace version to 1.0.0
+  - [x] set the workspace version to 1.0.0
     `Cargo.toml` is currently 0.1.0; the first release must be exactly 1.0.0. Verify `agile --version`, the package file names and the `.vsix` name all show 1.0.0 (`make package-all`), and update the example version in `doc/installation/install.md` only if it no longer matches.
-  - [ ] add a "Versioning" section to `CLAUDE.md` with the bump rules for agents
+  - [x] add a "Versioning" section to `CLAUDE.md` with the bump rules for agents
     Spell out: `Cargo.toml` is the source of truth; compare with the last release tag (`git describe --tags --abbrev=0 --match 'v*'`); breaking -> major, addition -> minor, fix/internal -> patch; reset lower digits; bump only as much as needed relative to the last release; no tag yet means the version stays at 1.0.0 until the first release; mention `make check-version`.
-  - [ ] implement `scripts/check-version.sh` and `make check-version`
+  - [x] implement `scripts/check-version.sh` and `make check-version`
     Reads the workspace version from `Cargo.toml` and the last release tag from git (local tags, or fetched tags in CI). Accepts exactly: same major.minor with patch + 1; same major with minor + 1 and patch 0; major + 1 with minor 0 and patch 0. Rejects: equal to the last release (nothing new to release), lower, skipped numbers (e.g. 1.0.0 -> 1.2.0 or 1.0.3), non-zero lower digits after a higher bump (e.g. 1.2.3 -> 2.1.0), pre-release or build suffixes, malformed versions. With no previous release tag the version must be exactly 1.0.0. Exit non-zero with a message stating the last release, the current version and the allowed next versions.
-    - [ ] cover the accepted and rejected cases with automated tests
+    - [x] cover the accepted and rejected cases with automated tests
       One test per case (bats, with a throwaway git repo and tags): first release 1.0.0 accepted, first release other than 1.0.0 rejected, patch / minor / major bump accepted, equal version rejected, lower version rejected, skipped patch, skipped minor, skipped major, non-reset lower digits, pre-release suffix, malformed version. Verify a run against the real repo passes with the chosen version.
     - [ ] include `make check-version` in the release checks and the tag-triggered workflow
       The release target and the workflow run it before building; verify a tag whose version is not the version in `Cargo.toml` is rejected, and that a version jump rejected by the check prevents publication.
-    - [ ] check that all components report the workspace version
+    - [x] check that all components report the workspace version
       Fail if any crate sets its own version instead of `version.workspace = true`, or if the built `agile --version` / package names / `.vsix` name differ from `Cargo.toml`. Note: `extensions/vscode/package.json` keeps its placeholder version (the `.vsix` is built with `--no-update-package-json`), decide whether to check that too.
   - [ ] decide and document how a failed release is recovered
     With versions bumped during development there is no flag state to reset. Document what to do when CI fails after the tag is pushed (delete the tag and any draft/partial release, fix, re-tag the same version) and verify the check still accepts the same version afterwards, since the last release tag no longer exists.

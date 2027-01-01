@@ -9,10 +9,12 @@
 #   make build-release  - release-build the cli+lsp (cargo) and the gui (dx bundle)
 #   make package        - assemble mdagile-cli, mdagile-lsp, mdagile-gui, mdagile-autogit .deb/.rpm packages into dist/
 #   make smoketest-install - install the built packages into disposable containers and sanity-check them
-#   make test           - run test-mdagile, test-autogit, test-vscode and test-vscode-integration
+#   make test           - run test-mdagile, test-autogit, test-scripts, test-vscode and test-vscode-integration
 #   make test-mdagile   - run the full cargo test suite
 #   make test-compat-targets - opt-in: run the test binaries, package smoke tests, release installer scenarios and the documented install commands on every supported distro (not part of `make test`)
 #   make test-autogit   - run the autogit bats suite
+#   make test-scripts   - run the bats tests of the release/packaging scripts (scripts/tests)
+#   make check-version  - release gate: Cargo.toml version is a legal next version after the last release tag
 #   make test-vscode    - typecheck, lint, format-check and build the VS Code extension
 #   make test-vscode-integration - run the VS Code extension's integration tests (real VS Code, headless) against a freshly built agilels
 #   make update-all    - update all pinned dev environment components (see "Dev environment update targets" below)
@@ -46,7 +48,7 @@ COMPOSE_RUN := docker compose run --rm -T $(COMPOSE_SERVICE) -c
 
 VERSION := $(shell sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 
-.PHONY: help toolchain build-release test test-mdagile test-autogit test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all release-installer checksums clean-package detect-packaging-system install smoketest-install \
+.PHONY: help toolchain build-release test test-mdagile test-autogit test-scripts check-version test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all release-installer checksums clean-package detect-packaging-system install smoketest-install \
         update-docker-image update-debs update-cargo-tools update-vscode-version update-containers \
         update-cargo-deps update-npm-deps update-all
 
@@ -78,7 +80,7 @@ VSCODE_RUN := docker compose run --rm -T vscode-container -c
 VSCODE_LOCK := flock .make.lock -c
 
 ## Run the full cargo test suite, the autogit bats suite and the VS Code extension checks and integration tests.
-test: test-mdagile test-autogit test-vscode test-vscode-integration
+test: test-mdagile test-autogit test-scripts test-vscode test-vscode-integration
 
 ## Run the full cargo test suite (unit, integration, doc tests).
 test-mdagile: toolchain
@@ -87,6 +89,15 @@ test-mdagile: toolchain
 ## Run the autogit bats suite.
 test-autogit: toolchain
 	$(COMPOSE_RUN) "bats autogit/tests"
+
+## Run the bats tests of the release/packaging scripts (scripts/tests).
+test-scripts: toolchain
+	$(COMPOSE_RUN) "bats scripts/tests"
+
+## Release gate: Cargo.toml's version must be a legal next version vs. the last vX.Y.Z tag (pass CHECK_VERSION_ARGS="--exclude-tag vX.Y.Z" when that tag already exists) and all crates must take the workspace version.
+check-version:
+	scripts/check-version-consistency.sh
+	scripts/check-version.sh $(CHECK_VERSION_ARGS)
 
 COMPAT_TARGETS := debian-12 debian-13 ubuntu-22.04 ubuntu-24.04 rocky-10 fedora-43
 

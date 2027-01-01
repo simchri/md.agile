@@ -211,6 +211,15 @@ Use `tasks.agile.md` as the authoritative record of work completed and planned:
 - **Keep it current**: This file serves as a running history of what's been built and what's planned next. Use it to avoid duplicate work and to understand project momentum.
 - **Never modify the user's task text, markers, or structure** — the only permitted change is ticking a task to done (`[ ]` → `[x]`) for work you have actually completed. Do not reword tasks, add or remove markers (e.g. `#OPT`), restructure sections, or make any other edits unless the user explicitly asks.
 
+### Versioning
+
+`[workspace.package] version` in the root `Cargo.toml` is the single source of truth (crates use `version.workspace = true`; package names and the `.vsix` derive from it). Bump it **as part of the change that requires it**, relative to the last release tag (`git describe --tags --abbrev=0 --match 'v*'`), and only as far as needed:
+- breaking change → increment major, reset minor and patch to 0
+- addition (new feature/command/option) → increment minor, reset patch to 0
+- fix or internal change → increment patch
+
+If the version is already ahead of the last release by a sufficient bump, don't bump again. The first release is exactly `1.0.0`. `make check-version` (part of the release checks) rejects anything but the exact next patch/minor/major after the last release.
+
 ## Terminology
 
 See `GLOSSARY.md` for precise definitions. Key terms used throughout the codebase and vision docs:
