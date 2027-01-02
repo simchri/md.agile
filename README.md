@@ -37,7 +37,7 @@ From your Git repository root, run:
 agile init
 ```
 
-This creates `mdagile.toml` and `tasks.agile.md` with one example task. Existing files are kept. If the directory is not a Git repository, run `git init` first.
+This creates `mdagile.toml` and `tasks.agile.md` with one example task.
 
 Edit `tasks.agile.md` to add your tasks:
 
