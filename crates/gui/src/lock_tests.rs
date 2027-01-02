@@ -226,6 +226,7 @@ fn reuse_existing_instance_returns_none_when_no_lock_file_exists() {
 /// "another instance of this same binary is running" scenario — without
 /// recursively re-running the whole suite.
 #[test]
+#[ignore = "child-process fixture selected explicitly by the termination test"]
 fn __sleep_for_kill_test() {
     std::thread::sleep(std::time::Duration::from_secs(10));
 }
@@ -266,6 +267,7 @@ fn stop_running_instance_terminates_a_live_instance_of_this_binary() {
         .args([
             "lock::tests::__sleep_for_kill_test",
             "--exact",
+            "--ignored",
             "--test-threads=1",
         ])
         .spawn()
