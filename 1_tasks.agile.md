@@ -1312,6 +1312,8 @@ VS Code commands/keybindings — only an extension's own
 
 ## GitHub Actions publishing (last)
 
+- [x] Remove VS Code integration meta-tests and document in AGENTS.md that tests must cover product behavior, not test setup or configuration.
+
 - [ ] automate stable GitHub Releases from version tags
   Current versioning rules are documented in `CLAUDE.md` ("Versioning"); `Cargo.toml` is the single source of truth and `make check-version` enforces legal next versions.
   The release flow is implemented: local `make release` runs pre-flight and release checks, prepares and commits the changelog, then tags and pushes atomically. The tag push starts the serialized GitHub workflow, which re-runs the checks and publishes a non-draft release without git writes. See the completed implementation tasks below for details.
