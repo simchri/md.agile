@@ -31,7 +31,7 @@ See [doc/installation/install.md](doc/installation/install.md)
 
 ## Getting Started
 
-From your Git repository root, run:
+In the directory where you want to store your tasks run:
 
 ```bash
 agile init
