@@ -29,6 +29,25 @@ Formatting rules enforced via language server with quick fixes!
 
 See [doc/installation/install.md](doc/installation/install.md)
 
+## Getting Started
+
+In your project directory, create `tasks.agile.md`:
+
+```md
+- [ ] Build the first feature
+
+- [ ] Add tests
+```
+
+Put the most important task first. Mark finished tasks with `[x]`.
+
+From the same directory, list tasks and check their syntax:
+
+```bash
+agile task list
+agile check
+```
+
 ## Basic Syntax
 
 Tasks must follow the Markdown standard, and subtasks must be correctly indented. A task that is "done" is marked with a lowercase `x`.
