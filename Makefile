@@ -51,7 +51,7 @@ COMPOSE_RUN := docker compose run --rm -T $(COMPOSE_SERVICE) -c
 
 VERSION := $(shell sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 
-.PHONY: help release release-preflight release-tag release-publish release-retract release-checks release-dry-run toolchain build-release test test-mdagile test-autogit test-scripts check-version check-release-notes test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all release-installer checksums clean-package detect-packaging-system install uninstall smoketest-install \
+.PHONY: help release release-preflight release-tag release-publish release-retract release-checks release-dry-run toolchain build-release test test-mdagile test-autogit test-scripts check-version check-release-notes prepare-vscode-deps test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all release-installer checksums clean-package detect-packaging-system install uninstall smoketest-install \
         update-docker-image update-debs update-cargo-tools update-vscode-version update-containers \
         update-cargo-deps update-npm-deps update-all
 
@@ -146,17 +146,25 @@ test-compat-targets: toolchain checksums
 	if [ -n "$$failed" ]; then echo "test-compat-targets FAILED on:$$failed"; exit 1; fi; \
 	echo "test-compat-targets: all targets passed"
 
+## Install the VS Code extension's npm dependencies only when their inputs change.
+prepare-vscode-deps: extensions/vscode/node_modules/.make-install
+
+# npm ci removes node_modules, so other installs also invalidate this stamp.
+extensions/vscode/node_modules/.make-install: extensions/vscode/package.json extensions/vscode/package-lock.json docker/Dockerfile.vscode docker-compose.yml Makefile
+	docker compose build vscode-container
+	$(VSCODE_RUN) "$(VSCODE_LOCK) 'set -euo pipefail && npm ci && touch node_modules/.make-install'"
+
 ## Typecheck, lint, format-check and build the VS Code extension (extensions/vscode).
-test-vscode:
-	$(VSCODE_RUN) "$(VSCODE_LOCK) 'set -euo pipefail && npm ci && npm run check && npm run build'"
+test-vscode: prepare-vscode-deps
+	$(VSCODE_RUN) "$(VSCODE_LOCK) 'set -euo pipefail && npm run check && npm run build'"
 
 ## Run the VS Code extension integration tests offline (real VS Code under Xvfb, against a debug-built agilels).
 # agilels is built in the Rust dev image and reaches the Node container through
 # the shared source tree mount (target/debug/agilels, same path in both).
-test-vscode-integration: toolchain
+test-vscode-integration: toolchain prepare-vscode-deps
 	$(COMPOSE_RUN) "cargo build -p mdagile --bin agilels"
 	docker compose build vscode-container
-	$(VSCODE_RUN) "$(VSCODE_LOCK) 'set -euo pipefail && npm ci && npm run prepare:test'"
+	$(VSCODE_RUN) "$(VSCODE_LOCK) 'set -euo pipefail && npm run prepare:test'"
 	$(VSCODE_TEST_RUN) "$(VSCODE_LOCK) 'set -euo pipefail && VSCODE_TEST_OFFLINE=1 xvfb-run -a npm run test:integration'"
 
 ## Production-bundle the VS Code extension into extensions/vscode/out.
