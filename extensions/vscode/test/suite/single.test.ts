@@ -1,5 +1,6 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
+import { ClientManager } from "../../src/clients";
 import { jumpUntilCursorAt, waitFor, workspaceFile } from "./helpers";
 
 suite("single workspace folder", () => {
@@ -38,5 +39,36 @@ suite("single workspace folder", () => {
     // Act + Assert
     const line = await jumpUntilCursorAt("mdagile.jump.nextOpen", uri, 0, 1);
     assert.strictEqual(line, 1);
+  });
+
+  test("a missing language server does not block client synchronization", async function () {
+    this.timeout(5_000);
+    const configuration = vscode.workspace.getConfiguration("mdagile");
+    const previousPath =
+      configuration.inspect<string>("serverPath")?.globalValue;
+    const uri = workspaceFile(0, "jump.agile.md");
+    const output = vscode.window.createOutputChannel("mdagile startup test", {
+      log: true,
+    });
+    const clients = new ClientManager(output);
+    await configuration.update(
+      "serverPath",
+      workspaceFile(0, "missing-agilels").fsPath,
+      vscode.ConfigurationTarget.Global,
+    );
+
+    try {
+      await clients.sync();
+
+      assert.strictEqual(clients.clientFor(uri), undefined);
+    } finally {
+      await configuration.update(
+        "serverPath",
+        previousPath,
+        vscode.ConfigurationTarget.Global,
+      );
+      await clients.shutdown();
+      output.dispose();
+    }
   });
 });

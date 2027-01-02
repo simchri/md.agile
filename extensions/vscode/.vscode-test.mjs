@@ -1,8 +1,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { defineConfig } from "@vscode/test-cli";
 
-// Path of the agilels binary under test (set by `make test-vscode-integration`).
-const serverPath = process.env.AGILELS_PATH ?? "";
+// Resolve inside the test container, whose mount path can differ from the host.
+const serverPath =
+  process.env.AGILELS_PATH ?? resolve("../../target/debug/agilels");
 
 // @vscode/test-cli cannot apply settings, so write them to the user settings
 // of the default user data dir used by the test instances.

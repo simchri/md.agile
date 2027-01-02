@@ -140,7 +140,7 @@ export class ClientManager {
       await client.start();
     } catch (error) {
       await stopQuietly(client);
-      await this.reportStartFailure(command, error);
+      this.reportStartFailure(command, error);
       return undefined;
     }
 
@@ -166,17 +166,14 @@ export class ClientManager {
     }
   }
 
-  private async reportStartFailure(
-    command: string,
-    error: unknown,
-  ): Promise<void> {
+  private reportStartFailure(command: string, error: unknown): void {
     const reason = error instanceof Error ? error.message : String(error);
     this.output.error(`Could not start "${command}": ${reason}`);
     const message =
       `Could not start the mdagile language server ("${command}"): ${reason}. ` +
       `Make sure agilels is installed and on your PATH. VS Code started from a desktop launcher often does not see your shell's PATH: ` +
       `in that case set "mdagile.serverPath" to the full path of agilels.`;
-    await this.offerInstallGuide(
+    void this.offerInstallGuide(
       vscode.window.showErrorMessage(
         message,
         "Open Settings",

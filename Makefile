@@ -157,7 +157,7 @@ test-vscode-integration: toolchain
 	$(COMPOSE_RUN) "cargo build -p mdagile --bin agilels"
 	docker compose build vscode-container
 	$(VSCODE_RUN) "$(VSCODE_LOCK) 'set -euo pipefail && npm ci && npm run prepare:test'"
-	$(VSCODE_TEST_RUN) "$(VSCODE_LOCK) 'set -euo pipefail && VSCODE_TEST_OFFLINE=1 AGILELS_PATH=$(CURDIR)/target/debug/agilels xvfb-run -a npm run test:integration'"
+	$(VSCODE_TEST_RUN) "$(VSCODE_LOCK) 'set -euo pipefail && VSCODE_TEST_OFFLINE=1 xvfb-run -a npm run test:integration'"
 
 ## Production-bundle the VS Code extension into extensions/vscode/out.
 build-vscode:

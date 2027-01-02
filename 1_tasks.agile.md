@@ -1313,6 +1313,7 @@ VS Code commands/keybindings — only an extension's own
 ## GitHub Actions publishing (last)
 
 - [x] Remove VS Code integration meta-tests and document in AGENTS.md that tests must cover product behavior, not test setup or configuration.
+- [x] Fix hanging VS Code integration tests by resolving the language-server path inside the container and reporting startup failures without waiting for notification dismissal.
 
 - [ ] automate stable GitHub Releases from version tags
   Current versioning rules are documented in `CLAUDE.md` ("Versioning"); `Cargo.toml` is the single source of truth and `make check-version` enforces legal next versions.
