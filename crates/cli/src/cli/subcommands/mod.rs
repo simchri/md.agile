@@ -3,6 +3,7 @@
 pub mod check;
 pub mod default;
 pub mod history;
+pub mod init;
 pub mod list;
 pub mod milestones;
 pub mod task;

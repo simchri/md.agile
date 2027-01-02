@@ -10,6 +10,8 @@ mod file;
 pub mod helpers;
 #[path = "acceptance/history.rs"]
 mod history;
+#[path = "acceptance/init.rs"]
+mod init;
 #[path = "acceptance/lsp.rs"]
 mod lsp;
 #[path = "acceptance/milestones.rs"]

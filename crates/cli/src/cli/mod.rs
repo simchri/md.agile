@@ -31,6 +31,9 @@ pub struct Cli {
 
 #[derive(Subcommand)]
 pub enum Command {
+    /// Create a minimal task file and configuration at the Git repository root
+    Init,
+
     /// Task operations
     #[command(visible_alias = "tasks")]
     Task {
@@ -392,6 +395,11 @@ pub fn run() {
     log::debug!("agile cli run()");
 
     let root = Path::new(".");
+    let command = Cli::parse().command;
+    if matches!(&command, Some(Command::Init)) {
+        subcommands::init::run(root);
+        return;
+    }
     let config = match config::Config::load(root) {
         Ok(c) => c,
         Err(e) => {
@@ -400,8 +408,9 @@ pub fn run() {
         }
     };
 
-    match Cli::parse().command {
+    match command {
         None => subcommands::default::run(root),
+        Some(Command::Init) => unreachable!("init returns before loading configuration"),
         Some(Command::File { next, last }) => {
             subcommands::list::run_files(root, next, last);
         }

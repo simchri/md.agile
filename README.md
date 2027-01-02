@@ -31,7 +31,15 @@ See [doc/installation/install.md](doc/installation/install.md)
 
 ## Getting Started
 
-In your project directory, create `tasks.agile.md`:
+From your Git repository root, run:
+
+```bash
+agile init
+```
+
+This creates `mdagile.toml` and `tasks.agile.md` with one example task. Existing files are kept. If the directory is not a Git repository, run `git init` first.
+
+Edit `tasks.agile.md` to add your tasks:
 
 ```md
 - [ ] Build the first feature
