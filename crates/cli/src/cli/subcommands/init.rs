@@ -97,7 +97,7 @@ fn offer_autogit(
     }
     writeln!(
         out,
-        "Autogit can automatically commit tracked changes and pull/push this repository.\nSetting it up also commits its new .autogit.toml configuration."
+        "Autogit can automatically commit tracked changes and pull/push this repository."
     )
     .map_err(|e| e.to_string())?;
     if !confirm(input, out, "Set up autogit for this repository? [y/N] ")? {
