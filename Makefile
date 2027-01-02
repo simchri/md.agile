@@ -25,6 +25,7 @@
 #   make release-installer - copy the release installer to dist/install.sh
 #   make checksums      - make package-all + release-installer + write and verify dist/SHA256SUMS
 #   make build-vscode   - production-bundle the VS Code extension (extensions/vscode/out)
+#   make uninstall      - remove installed host packages and the VS Code extension
 
 SHELL := bash
 
@@ -50,7 +51,7 @@ COMPOSE_RUN := docker compose run --rm -T $(COMPOSE_SERVICE) -c
 
 VERSION := $(shell sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 
-.PHONY: help release release-preflight release-tag release-publish release-retract release-checks release-dry-run toolchain build-release test test-mdagile test-autogit test-scripts check-version check-release-notes test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all release-installer checksums clean-package detect-packaging-system install smoketest-install \
+.PHONY: help release release-preflight release-tag release-publish release-retract release-checks release-dry-run toolchain build-release test test-mdagile test-autogit test-scripts check-version check-release-notes test-vscode test-vscode-integration test-compat-targets build-vscode package package-vscode package-all release-installer checksums clean-package detect-packaging-system install uninstall smoketest-install \
         update-docker-image update-debs update-cargo-tools update-vscode-version update-containers \
         update-cargo-deps update-npm-deps update-all
 
@@ -197,6 +198,10 @@ detect-packaging-system:
 ## Install the built packages (mdagile-cli, mdagile-lsp, mdagile-gui, and — on Debian hosts — mdagile-autogit) onto the host, and the VS Code extension if `code` is on PATH.
 install: package package-vscode detect-packaging-system
 	@scripts/install.sh $(VERSION)
+
+## Remove installed host packages and the VS Code extension, preserving user data and project files.
+uninstall:
+	@bash scripts/uninstall.sh
 
 ## Smoke-test both .deb and .rpm packages in disposable containers (real installs, no host changes; sanity-checks the binaries).
 smoketest-install: package

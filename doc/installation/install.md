@@ -45,7 +45,7 @@ make install
 The `install` target will create packages (e.g. *.deb/*.rpm files) for your OS and install all components (cli, gui, lsp, autogit). If you want to install only some components, instead run `make package`, then manually install only the wanted packages. Package files are in `./dist`. Run `make help` to see all available targets.
 
 Uninstall:
-- Remove executables via your package manager, e.g. debian based distro: `sudo apt-get remove -y mdagile-cli mdagile-lsp mdagile-gui mdagile-autogit`; fedora/rhel based distro: `sudo dnf remove -y mdagile-cli mdagile-lsp mdagile-gui mdagile-autogit`
+- Run `make uninstall` from the project root (as the same user who ran `make install`). It removes the installed packages, including their binaries, desktop entries and autogit service symlink, via apt/dnf/yum. It also removes the VS Code extension for the current user when `code` is on `PATH`. No build or Docker is needed; user data, package configuration, project files and Docker resources are preserved.
 - Optionally; Clean docker images & containers (c.f. Docker documentation)
 - Optionally; remove this project directory
 
