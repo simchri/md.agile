@@ -83,8 +83,9 @@ VSCODE_TEST_RUN := docker compose run --rm -T vscode-test-container -c
 # private) and is git-ignored.
 VSCODE_LOCK := flock .make.lock -c
 
-## Run the full cargo test suite, the autogit bats suite and the VS Code extension checks and integration tests.
-test: test-mdagile test-autogit test-scripts test-vscode test-vscode-integration
+## Run all test suites in parallel (four Make jobs by default).
+test:
+	+$(MAKE) $(if $(filter -j%,$(MAKEFLAGS)),,-j4) test-mdagile test-autogit test-scripts test-vscode test-vscode-integration
 
 ## Run the full cargo test suite (unit, integration, doc tests).
 test-mdagile: toolchain
