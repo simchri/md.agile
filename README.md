@@ -138,18 +138,14 @@ Form validation scripts only run once approved. Approval is stored per user (`~/
 
 ## Language Server: `agilels`
 
-A minimal LSP server that offers real-time diagnostics as you edit, quickfix code actions for fixable issues and jump actions! See [checks.md](doc/usage/checks.md), [lsp_task_navigation.md](doc/usage/lsp_task_navigation.md).
+- Real-time diagnostics and quick fixes.
+- Task navigation and jump actions.
+- Hover information for markers and form fields.
+- Completion for properties, assignments and form values.
+- Live support for unsaved `mdagile.toml` changes.
+- Trusted form validation scripts on save.
 
-Hovering a special marker (`#OPT`, `#MILESTONE`, `#MDAGILE`) explains its built-in behavior; hovering a `#property` or `@assignment` shows its configured details.
-
-Completing a `#property` marker shows its configured brief, description and required subtasks in the selected suggestion's documentation, matching the property hover. Completing an `@assignment` marker suggests configured users and groups; selecting a suggestion shows its assignment hover information, including group members.
-Hovering a form field's label (`__Label:__`) shows the field's configured `help` text.
-
-Requesting completion (no automatic trigger) on the value of a form field that declares `values` suggests those values and replaces the current value.
-
-The language server uses open, unsaved `mdagile.toml` changes for diagnostics, navigation, hover, completion, and quick fixes; invalid configuration is reported and config-dependent actions are unavailable until it is fixed.
-
-Form validation scripts (see [form_validation_scripts.md](doc/usage/form_validation_scripts.md)) run in the language server only when a document is saved (never while typing); their results (E030/E031) are cleared on the next edit and refreshed on the next save. Scripts must be approved with `agile trust` first.
+See [checks](doc/usage/checks.md), [task navigation](doc/usage/lsp_task_navigation.md) and [form validation](doc/usage/form_validation_scripts.md).
 
 ## GUI
 
