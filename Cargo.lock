@@ -3784,7 +3784,7 @@ dependencies = [
 
 [[package]]
 name = "mdagile"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "chrono",
  "clap",
@@ -3808,7 +3808,7 @@ dependencies = [
 
 [[package]]
 name = "mdagile-gui"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "console_log",
  "dioxus",

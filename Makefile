@@ -139,16 +139,20 @@ release-dry-run:
 	@echo "Dry-run workflow started: gh run watch, or see the Actions tab."
 
 COMPAT_TARGETS := debian-12 debian-13 ubuntu-22.04 ubuntu-24.04 rocky-10 fedora-43
+COMPAT_TEST_TARGETS := $(addprefix test-compat-,$(COMPAT_TARGETS))
 
-## Opt-in, slow: run the cargo test binaries and the package install smoke test in a container per supported distro (docker/compat/*.Dockerfile). Not part of `make test`.
-test-compat-targets: toolchain checksums
+.PHONY: prepare-compat-tests $(COMPAT_TEST_TARGETS)
+
+## Prepare shared packages and test binaries for compatibility checks.
+prepare-compat-tests: toolchain checksums
 	$(COMPOSE_RUN) "scripts/build-compat-tests.sh"
-	@failed=""; \
-	for t in $(COMPAT_TARGETS); do \
-		scripts/test-compat.sh $$t $(VERSION) || failed="$$failed $$t"; \
-	done; \
-	if [ -n "$$failed" ]; then echo "test-compat-targets FAILED on:$$failed"; exit 1; fi; \
-	echo "test-compat-targets: all targets passed"
+
+## Run all distro compatibility checks (use -j4 -k for parallel checks that continue after failures).
+test-compat-targets: $(COMPAT_TEST_TARGETS)
+	@echo "test-compat-targets: all targets passed"
+
+$(COMPAT_TEST_TARGETS): test-compat-%: prepare-compat-tests
+	scripts/test-compat.sh $* $(VERSION)
 
 ## Install the VS Code extension's npm dependencies only when their inputs change.
 prepare-vscode-deps: extensions/vscode/node_modules/.make-install
