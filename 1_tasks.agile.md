@@ -1367,7 +1367,11 @@ VS Code commands/keybindings — only an extension's own
 - [ ] markdown support
   - [ ] support basic markdown rendering in tasks titles & bodies (e.g. ~~crossed out~~)
 
+
+
 #MILESTONE: GUI 2.0
+
+- [ ] improve position of error markers. Often only at the first character on a line. Mark whole line?
 
 ### Short Forms
 - [ ] Property short forms: a `short` key in a `[Properties.X]` config entry (see README.vision.md "Property Short Forms"), allowing a task to carry a lightweight marker (subtasks not required yet) while still blocking completion until the full property replaces it. Not present in the config schema at all yet.
