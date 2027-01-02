@@ -1,6 +1,5 @@
 pub mod card_positioning;
-// See the matching declaration (and its doc comment) in `main.rs` for why
-// this is excluded from wasm32 builds.
+// Native process signalling is unavailable to the wasm32 frontend.
 #[cfg(not(target_arch = "wasm32"))]
 pub mod lock;
 pub mod physics;

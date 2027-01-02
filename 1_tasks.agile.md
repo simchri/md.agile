@@ -1317,6 +1317,7 @@ VS Code commands/keybindings — only an extension's own
 - [x] Ignore the GUI termination test's sleeping child fixture during normal test runs and select it explicitly when spawning the child, preserving termination coverage without two ten-second delays.
 - [x] Share incremental npm dependency preparation between the VS Code test targets, reinstalling only when manifests or container inputs change or node_modules is removed.
 - [x] Run make test with four concurrent Make jobs by default, honoring explicit -j settings while preserving shared prerequisites, npm locking and release sequencing.
+- [x] Reuse GUI library modules from the binary to avoid duplicate compilation, and normalize Make's Docker Compose workspace path to match devenv.
 
 - [ ] automate stable GitHub Releases from version tags
   Current versioning rules are documented in `CLAUDE.md` ("Versioning"); `Cargo.toml` is the single source of truth and `make check-version` enforces legal next versions.

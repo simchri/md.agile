@@ -1,20 +1,9 @@
 use dioxus::prelude::*;
 use log::info;
+#[cfg(feature = "server")]
+use mdagile_gui::lock;
+use mdagile_gui::{card_positioning, physics, server, slots};
 
-mod card_positioning;
-// Only meaningful (and only compiles cleanly) for a native, server-capable
-// build — process signalling (`libc::kill`) and opening the user's browser
-// aren't available on the wasm32 web target the frontend itself is compiled
-// to. Excluding it there also means its tests run under a plain
-// `cargo test` (native host, default features) without needing
-// `--features server`.
-#[cfg(not(target_arch = "wasm32"))]
-mod lock;
-mod physics;
-mod server;
-#[cfg(not(target_arch = "wasm32"))]
-mod settings;
-mod slots;
 mod title_highlight;
 
 use card_positioning::{

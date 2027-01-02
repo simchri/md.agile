@@ -40,6 +40,9 @@ UID       := $(shell id -u)
 USER      := $(shell whoami)
 export UID USER
 
+# Match devenv's canonical workspace path for Compose mounts and working dirs.
+export PWD := $(CURDIR)
+
 # NOTE: the dev image's ENTRYPOINT is already ["/bin/bash"], so the command
 # passed to `docker compose run` becomes *arguments* to that bash, not a
 # separate invocation. Passing "-c <cmd>" (without repeating "bash") makes
