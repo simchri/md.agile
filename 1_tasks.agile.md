@@ -1308,6 +1308,8 @@ VS Code commands/keybindings — only an extension's own
   - [-] include doc tests in `make test-compat-targets` (currently only the compiled test binaries run in the distro containers)
     cancelled, not needed
 
+- [x] Run VS Code integration tests offline in a network-disabled container, after preparing npm dependencies and the pinned VS Code online; disable AI features, telemetry, experiments and update checks in the test profile.
+
 ## GitHub Actions publishing (last)
 
 - [ ] automate stable GitHub Releases from version tags

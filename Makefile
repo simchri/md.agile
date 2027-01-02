@@ -75,6 +75,7 @@ build-release: toolchain
 # The VS Code extension has its own Node container (service "vscode-container"
 # in docker-compose.yml), separate from the Rust dev image above.
 VSCODE_RUN := docker compose run --rm -T vscode-container -c
+VSCODE_TEST_RUN := docker compose run --rm -T vscode-test-container -c
 
 # All npm work happens in the same bind-mounted extensions/vscode tree (npm ci
 # recreates node_modules, builds write out/), so concurrent `make -j` targets
@@ -149,13 +150,14 @@ test-compat-targets: toolchain checksums
 test-vscode:
 	$(VSCODE_RUN) "$(VSCODE_LOCK) 'set -euo pipefail && npm ci && npm run check && npm run build'"
 
-## Run the VS Code extension integration tests (real VS Code under Xvfb, against a debug-built agilels).
+## Run the VS Code extension integration tests offline (real VS Code under Xvfb, against a debug-built agilels).
 # agilels is built in the Rust dev image and reaches the Node container through
 # the shared source tree mount (target/debug/agilels, same path in both).
 test-vscode-integration: toolchain
 	$(COMPOSE_RUN) "cargo build -p mdagile --bin agilels"
 	docker compose build vscode-container
-	$(VSCODE_RUN) "$(VSCODE_LOCK) 'set -euo pipefail && npm ci && AGILELS_PATH=$(CURDIR)/target/debug/agilels xvfb-run -a npm run test:integration'"
+	$(VSCODE_RUN) "$(VSCODE_LOCK) 'set -euo pipefail && npm ci && npm run prepare:test'"
+	$(VSCODE_TEST_RUN) "$(VSCODE_LOCK) 'set -euo pipefail && VSCODE_TEST_OFFLINE=1 AGILELS_PATH=$(CURDIR)/target/debug/agilels xvfb-run -a npm run test:integration'"
 
 ## Production-bundle the VS Code extension into extensions/vscode/out.
 build-vscode:

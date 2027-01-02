@@ -200,6 +200,7 @@
     "build": "node esbuild.mjs",
     "build:production": "node esbuild.mjs --production",
     "build:test": "node esbuild.test.mjs",
+    "prepare:test": "node prepare-test.mjs",
     "test:integration": "npm run build && npm run build:test && vscode-test"
   },
   "devDependencies": {

@@ -15,4 +15,5 @@ out-test/
 .vscode-test.mjs
 test/**
 esbuild.test.mjs
+prepare-test.mjs
 .make.lock

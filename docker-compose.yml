@@ -221,6 +221,13 @@ services:
          bind:
            create_host_path: false
 
+  # Dependencies and the pinned VS Code are prepared by vscode-container first.
+  # Only loopback networking is available while integration tests execute.
+  vscode-test-container:
+    extends:
+      service: vscode-container
+    network_mode: none
+
 volumes:
   cargo-registry-cache:
 

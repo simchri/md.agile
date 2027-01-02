@@ -1,8 +1,25 @@
 import * as assert from "assert";
+import { networkInterfaces } from "node:os";
 import * as vscode from "vscode";
 import { jumpUntilCursorAt, waitFor, workspaceFile } from "./helpers";
 
 suite("single workspace folder", () => {
+  test("AI features are disabled in the test instance", () => {
+    assert.strictEqual(
+      vscode.workspace.getConfiguration("chat").get("disableAIFeatures"),
+      true,
+    );
+  });
+
+  test("the test container has no external network interface", () => {
+    const interfaces = Object.values(networkInterfaces()).flat();
+
+    assert.ok(
+      interfaces.every((address) => address?.internal),
+      "Integration tests must run with only loopback networking",
+    );
+  });
+
   suite("invalid task file", () => {
     teardown(async () => {
       await vscode.commands.executeCommand("workbench.action.closeAllEditors");
