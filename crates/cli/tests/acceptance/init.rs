@@ -45,6 +45,20 @@ fn init_creates_a_minimal_project_with_a_listable_example_task() {
 }
 
 #[test]
+fn init_suggests_optional_autogit_setup_after_success() {
+    let dir = tempdir().unwrap();
+    init_git(dir.path());
+
+    let out = run_agile(dir.path(), &["init"]);
+
+    assert!(out.status.success(), "{out:?}");
+    let stdout = String::from_utf8(out.stdout).unwrap();
+    assert!(stdout.contains("Optional:"), "{stdout}");
+    assert!(stdout.contains("autogit add ."), "{stdout}");
+    assert!(stdout.contains("mdagile-autogit"), "{stdout}");
+}
+
+#[test]
 fn init_outside_git_fails_with_git_init_guidance_and_creates_no_files() {
     let dir = tempdir().unwrap();
 

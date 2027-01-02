@@ -54,6 +54,11 @@ fn initialize(root: &Path, out: &mut impl Write) -> Result<(), String> {
         out,
         "Edit tasks.agile.md, then run `agile task list` and `agile check`."
     )
+    .map_err(|e| e.to_string())?;
+    writeln!(
+        out,
+        "Optional: run `autogit add .` for automatic Git sync (requires mdagile-autogit)."
+    )
     .map_err(|e| e.to_string())
 }
 
