@@ -5,7 +5,7 @@ All notable user-facing changes to md.agile. Format: [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
-- `agile init` creates minimal configuration and an example task at the Git repository root, preserving existing files.
+- `agile init` creates minimal configuration and an example task at the Git repository root, preserving existing files, and offers optional autogit setup.
 - `make uninstall` removes installed system packages and the VS Code extension without deleting user data or project files.
 
 ## [1.0.0] - 2027-01-01
