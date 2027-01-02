@@ -1323,7 +1323,7 @@ VS Code commands/keybindings — only an extension's own
     Decision: curated `CHANGELOG.md` (Keep a Changelog) with an `[Unreleased]` section, updated together with the version bump (rule in `CLAUDE.md`). `scripts/release-notes.sh` provides `check` (Unreleased has entries), `prepare <X.Y.Z>` (rename Unreleased to the dated version, add a fresh Unreleased) and `extract <X.Y.Z>` (notes for the GitHub release); covered by bats tests. `make check-release-notes` runs the check. The 1.0.0 notes are a hand-written initial-release summary.
     - [ ] `make release` pre-flight runs `make check-release-notes`, then `scripts/release-notes.sh prepare <version>` and commits the result before tagging
     - [ ] the workflow publishes with `gh release create --notes-file` fed by `scripts/release-notes.sh extract <version>`, and fails if the section is missing
-    - [ ] optionally: check that the [Unreleased] entries fit the version jump (e.g. a minor bump needs an Added entry); start with the plain non-empty check
+    - [-] optionally: check that the [Unreleased] entries fit the version jump (e.g. a minor bump needs an Added entry); start with the plain non-empty check
   - [x] set the workspace version to 1.0.0
     `Cargo.toml` is currently 0.1.0; the first release must be exactly 1.0.0. Verify `agile --version`, the package file names and the `.vsix` name all show 1.0.0 (`make package-all`), and update the example version in `doc/installation/install.md` only if it no longer matches.
   - [x] add a "Versioning" section to `CLAUDE.md` with the bump rules for agents
@@ -1344,7 +1344,7 @@ VS Code commands/keybindings — only an extension's own
     With versions bumped during development there is no flag state to reset. Document what to do when CI fails after the tag is pushed (delete the tag and any draft/partial release, fix, re-tag the same version) and verify the check still accepts the same version afterwards, since the last release tag no longer exists.
     - [x] automatic recovery: `scripts/release-tag.sh` undoes the notes commit and tag if the push fails; `scripts/release-publish.sh` deletes a partial release if creation fails; `make release-retract` deletes the release and the tag (origin and local) of the Cargo.toml version
       After a failed workflow run: `make release-retract`, fix, `make release`. The notes commit stays on main and is reused (`release-notes.sh check <version>` accepts an already prepared version section), so the notes are not prepared twice. Covered by bats tests.
-    - [ ] document the recovery steps for maintainers (e.g. in doc/ or CLAUDE.md) including the case where `make release-retract` itself fails
+    - [-] document the recovery steps for maintainers (e.g. in doc/ or CLAUDE.md) including the case where `make release-retract` itself fails
 
 - [ ] include `make check-version` in the release checks and the tag-triggered workflow
   The release target and the workflow run it before building; verify a tag whose version is not the version in `Cargo.toml` is rejected, and that a version jump rejected by the check prevents publication.
