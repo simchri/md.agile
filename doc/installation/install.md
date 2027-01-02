@@ -8,8 +8,12 @@
 Prebuilt packages are attached to every [GitHub Release](https://github.com/simchri/md.agile/releases). You can download and install them from there manually, or run the interactive installer with:
 
 ```bash installer
-curl -fLO https://github.com/simchri/md.agile/releases/latest/download/install.sh
-bash install.sh
+(
+  installer="$(mktemp)" || exit 1
+  trap 'rm -f "$installer"' EXIT
+  curl -fsSL https://github.com/simchri/md.agile/releases/latest/download/install.sh -o "$installer" &&
+    bash "$installer"
+)
 ```
 To update to a newer version, re-run the install command.
 

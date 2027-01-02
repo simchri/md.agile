@@ -73,6 +73,12 @@ it_installs_the_latest_version_with_the_documented_installer_commands() {
   [ "$STATUS" -eq 0 ] && installed agile && installed agilels || fail "installer did not work"
 }
 
+it_leaves_no_installer_file_in_the_working_directory() {
+  TMPDIR="$HOME/work" run_block installer $'n\nn\n'
+  [ "$STATUS" -eq 0 ] || { fail "installer did not work"; return 1; }
+  [ -z "$(find "$HOME/work" -mindepth 1 -print -quit)" ] || fail "installer left files in the working directory"
+}
+
 failed=0
 for t in $(declare -F | awk '{print $3}' | grep '^it_'); do
   reset_system
