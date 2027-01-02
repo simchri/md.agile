@@ -97,7 +97,7 @@ fn offer_autogit(
     }
     writeln!(
         out,
-        "Autogit can automatically commit tracked changes and pull/push this repository."
+        "Autogit can automatically commit tracked changes and pull/push this repository.\nSetting it up also commits its new .autogit.toml configuration."
     )
     .map_err(|e| e.to_string())?;
     if !confirm(input, out, "Set up autogit for this repository? [y/N] ")? {
@@ -143,12 +143,8 @@ fn offer_autogit(
             .map_err(|e| e.to_string())?;
             return Ok(());
         }
-        let mut add_args = vec!["add", "--"];
-        add_args.extend_from_slice(&untracked);
-        git_output(root, &add_args)?;
-        let mut commit_args = vec!["commit", "--only", "-m", "Initialize md.agile", "--"];
-        commit_args.extend_from_slice(&untracked);
-        git_output(root, &commit_args).map_err(|e| format!("cannot commit setup files: {e}"))?;
+        commit_files(root, &untracked, "Initialize md.agile")
+            .map_err(|e| format!("cannot commit setup files: {e}"))?;
         writeln!(out, "Committed setup files.").map_err(|e| e.to_string())?;
     }
 
@@ -167,6 +163,16 @@ fn offer_autogit(
         .map_err(|e| e.to_string())?;
     out.write_all(&registration.stderr)
         .map_err(|e| e.to_string())?;
+    if git_output(
+        root,
+        &["ls-tree", "--name-only", "HEAD", "--", ".autogit.toml"],
+    )?
+    .is_empty()
+    {
+        commit_files(root, &[".autogit.toml"], "Configure autogit")
+            .map_err(|e| format!("cannot commit autogit configuration: {e}"))?;
+        writeln!(out, "Committed .autogit.toml.").map_err(|e| e.to_string())?;
+    }
     if git_output(root, &["remote"])?.is_empty() {
         writeln!(
             out,
@@ -176,7 +182,7 @@ fn offer_autogit(
     }
     writeln!(
         out,
-        "Run `autogit status` to check the background service and sync status.\nCommit other new files yourself, including .autogit.toml if you want to share its settings."
+        "Run `autogit status` to check the background service and sync status.\nCommit other new files yourself so autogit can track them."
     )
     .map_err(|e| e.to_string())
 }
@@ -211,6 +217,16 @@ fn git_output(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
         ));
     }
     Ok(output.stdout)
+}
+
+fn commit_files(root: &Path, files: &[&str], message: &str) -> Result<(), String> {
+    let mut add_args = vec!["add", "--"];
+    add_args.extend_from_slice(files);
+    git_output(root, &add_args)?;
+    let mut commit_args = vec!["commit", "--only", "-m", message, "--"];
+    commit_args.extend_from_slice(files);
+    git_output(root, &commit_args)?;
+    Ok(())
 }
 
 fn create_file(

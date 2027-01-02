@@ -156,7 +156,16 @@ fn init_guides_users_through_committing_setup_files_and_registering_autogit() {
         files.lines().any(|file| file == "tasks.agile.md"),
         "{files}"
     );
-    assert!(dir.path().join(".autogit.toml").is_file());
+    let configuration = Command::new("git")
+        .args(["show", "HEAD:.autogit.toml"])
+        .current_dir(dir.path())
+        .output()
+        .unwrap();
+    assert!(configuration.status.success(), "{configuration:?}");
+    assert_eq!(
+        String::from_utf8(configuration.stdout).unwrap(),
+        fs::read_to_string(dir.path().join(".autogit.toml")).unwrap()
+    );
 }
 
 #[test]
@@ -234,7 +243,7 @@ fn init_leaves_unrelated_staged_files_out_of_the_setup_commit() {
 }
 
 #[test]
-fn init_registers_committed_setup_files_without_another_commit_prompt() {
+fn init_commits_autogit_configuration_without_another_setup_commit_prompt() {
     let dir = tempdir().unwrap();
     let state = tempdir().unwrap();
     init_git(dir.path());
@@ -274,7 +283,82 @@ fn init_registers_committed_setup_files_without_another_commit_prompt() {
         .output()
         .unwrap();
     assert!(count.status.success(), "{count:?}");
+    assert_eq!(String::from_utf8(count.stdout).unwrap().trim(), "2");
+}
+
+#[test]
+fn init_leaves_already_committed_autogit_configuration_unchanged() {
+    let dir = tempdir().unwrap();
+    let state = tempdir().unwrap();
+    init_git(dir.path());
+    set_git_identity(dir.path());
+    let mut file_content = "";
+    fs::write(dir.path().join("mdagile.toml"), file_content).unwrap();
+    file_content = "\
+- [ ] Keep my task
+";
+    fs::write(dir.path().join("tasks.agile.md"), file_content).unwrap();
+    file_content = "stage_untracked = true";
+    fs::write(dir.path().join(".autogit.toml"), file_content).unwrap();
+    assert!(
+        Command::new("git")
+            .args([
+                "add",
+                "--",
+                "mdagile.toml",
+                "tasks.agile.md",
+                ".autogit.toml"
+            ])
+            .current_dir(dir.path())
+            .status()
+            .unwrap()
+            .success()
+    );
+    assert!(
+        Command::new("git")
+            .args(["commit", "-q", "-m", "Existing setup"])
+            .current_dir(dir.path())
+            .status()
+            .unwrap()
+            .success()
+    );
+
+    let out = run_with_answers(interactive_init(dir.path(), state.path(), true), "y\n");
+
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(
+        fs::read_to_string(dir.path().join(".autogit.toml")).unwrap(),
+        file_content
+    );
+    let count = Command::new("git")
+        .args(["rev-list", "--count", "HEAD"])
+        .current_dir(dir.path())
+        .output()
+        .unwrap();
+    assert!(count.status.success(), "{count:?}");
     assert_eq!(String::from_utf8(count.stdout).unwrap().trim(), "1");
+}
+
+#[test]
+fn init_reports_failure_when_git_refuses_to_add_autogit_configuration() {
+    let dir = tempdir().unwrap();
+    let state = tempdir().unwrap();
+    init_git(dir.path());
+    set_git_identity(dir.path());
+    let file_content = "\
+.autogit.toml
+";
+    fs::write(dir.path().join(".gitignore"), file_content).unwrap();
+
+    let out = run_with_answers(interactive_init(dir.path(), state.path(), true), "y\ny\n");
+
+    assert!(!out.status.success(), "{out:?}");
+    let stdout = String::from_utf8(out.stdout).unwrap();
+    assert!(
+        stdout.contains("cannot commit autogit configuration"),
+        "{stdout}"
+    );
+    assert!(stdout.contains(".autogit.toml"), "{stdout}");
 }
 
 #[test]

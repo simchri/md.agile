@@ -39,7 +39,7 @@ agile init
 
 This creates `mdagile.toml` and `tasks.agile.md` with one example task.
 
-If `autogit` is installed, interactive setup also offers automatic Git sync and asks before committing setup files.
+If `autogit` is installed, interactive setup also offers automatic Git sync and asks before committing setup files. Opting in also commits its new `.autogit.toml` configuration.
 
 Edit `tasks.agile.md` to add your tasks:
 
